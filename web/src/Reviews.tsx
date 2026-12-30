@@ -11,6 +11,7 @@ import {
 import { request, ApiError } from "./api";
 import type { components } from "./schema";
 import { Replay } from "./Replay";
+import { PhotoImport } from "./PhotoImport";
 import "./review.css";
 
 type Schema = components["schemas"];
@@ -29,6 +30,13 @@ function Entry({
   cancel: () => void;
 }) {
   const [count, setCount] = useState(2);
+  const [holdings, setHoldings] = useState<string[]>(Array(9).fill(""));
+  const [board, setBoard] = useState("");
+  function setHolding(index: number, text: string) {
+    setHoldings((previous) =>
+      previous.map((value, i) => (i === index ? text : value)),
+    );
+  }
   const [actions, setActions] = useState<Action[]>([]);
   const seats = Array.from({ length: count }, (_, i) => i);
   const options = seats.map((i) => (
@@ -129,6 +137,14 @@ function Entry({
             like Kh Qh. Leave unseen opponents blank.
           </small>
         </div>
+        <PhotoImport
+          names={[...seats.map((i) => "Seat " + (i + 1)), "Board"]}
+          values={[...holdings.slice(0, count), board]}
+          disabled={busy}
+          apply={(i, cards) =>
+            i === count ? setBoard(cards) : setHolding(i, cards)
+          }
+        />
         {seats.map((i) => (
           <div className="pair" key={i}>
             <label>
@@ -145,6 +161,8 @@ function Entry({
               Seat {i + 1} cards
               <input
                 name={"cards" + i}
+                value={holdings[i]}
+                onChange={(e) => setHolding(i, e.target.value)}
                 placeholder={i ? "Unknown" : "Kh Qh"}
                 maxLength={16}
                 autoComplete="off"
@@ -156,6 +174,8 @@ function Entry({
           Board in deal order
           <input
             name="board"
+            value={board}
+            onChange={(e) => setBoard(e.target.value)}
             maxLength={40}
             placeholder="Jh Th 2c 3s 9h"
             autoComplete="off"

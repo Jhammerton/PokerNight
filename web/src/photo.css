@@ -1,0 +1,33 @@
+.photoDialog[open] {
+  display: grid;
+  gap: 13px;
+  width: min(500px, 94vw);
+}
+.photoDialog canvas {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  background: #183d35;
+  border-radius: 12px;
+}
+.photoDialog .photoRow,
+.photoRow label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.photoRow label {
+  flex: 1;
+  min-width: 0;
+}
+.photoRow .icon {
+  width: 40px;
+  min-height: 42px;
+}
+.photoRow small {
+  min-width: 36px;
+  text-align: center;
+}
+.photoDialog input[type="file"] {
+  font-size: 14px;
+}
