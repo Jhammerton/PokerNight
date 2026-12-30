@@ -65,6 +65,10 @@ The [adaptive strategy study](adaptive.md) evaluates a contextual bandit against
 
 [Player analytics](analytics.md) provides rolling practice results, position and preflop statistics, lifetime totals by opponent and a separate history of closed poker nights. Migration 005 stores one result per completed practice hand. API and mobile tests cover privacy, corrected payouts, filtering and chart navigation.
 
+## 10. Neural card recognition (v0.10.0)
+
+The camera workflow now runs a compact PyTorch-trained classifier in the browser. [Vision experiments](vision.md) compare the original templates with neural recognition on synthetic scenes and a public collection of physical card photographs. Evaluation on independent phone captures and other deck designs remains open.
+
 ## Delivery sequence
 
 Milestones 2 and 3 form the research track. Session management can start after milestone 1, independently of training. Review depends on the replay and equity interfaces, and can ship before a learned policy is ready. For each milestone publish the scope, reproducible commands, tests, limitations and one worked example in the repository.

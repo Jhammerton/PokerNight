@@ -1,0 +1,575 @@
+{
+  "photos": 52,
+  "scenes": 7,
+  "baseline": {
+    "correct": 3,
+    "predicted": 27,
+    "exact": 0.057692307692307696,
+    "sceneCards": 34,
+    "hits": 1,
+    "exactScenes": 0
+  },
+  "neural": {
+    "correct": 47,
+    "predicted": 51,
+    "exact": 0.9038461538461539,
+    "sceneCards": 34,
+    "hits": 22,
+    "exactScenes": 2
+  },
+  "rows": [
+    {
+      "card": "2c",
+      "baseline": [
+        "8c"
+      ],
+      "neural": [
+        "2c"
+      ]
+    },
+    {
+      "card": "2d",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "2d"
+      ]
+    },
+    {
+      "card": "2h",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "2h"
+      ]
+    },
+    {
+      "card": "2s",
+      "baseline": [
+        "Kc"
+      ],
+      "neural": [
+        "2s"
+      ]
+    },
+    {
+      "card": "3c",
+      "baseline": [
+        "5c"
+      ],
+      "neural": [
+        "3c"
+      ]
+    },
+    {
+      "card": "3d",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "3d"
+      ]
+    },
+    {
+      "card": "3h",
+      "baseline": [
+        "Th"
+      ],
+      "neural": [
+        "3h"
+      ]
+    },
+    {
+      "card": "3s",
+      "baseline": [
+        "5c"
+      ],
+      "neural": [
+        "3c"
+      ]
+    },
+    {
+      "card": "4c",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "7d"
+      ]
+    },
+    {
+      "card": "4d",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "4d"
+      ]
+    },
+    {
+      "card": "4h",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "4h"
+      ]
+    },
+    {
+      "card": "4s",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "4s"
+      ]
+    },
+    {
+      "card": "5c",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "5c"
+      ]
+    },
+    {
+      "card": "5d",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "5d"
+      ]
+    },
+    {
+      "card": "5h",
+      "baseline": [
+        "Ks",
+        ""
+      ],
+      "neural": [
+        "5h"
+      ]
+    },
+    {
+      "card": "5s",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        ""
+      ]
+    },
+    {
+      "card": "6c",
+      "baseline": [
+        "Ks",
+        ""
+      ],
+      "neural": [
+        "Kd"
+      ]
+    },
+    {
+      "card": "6d",
+      "baseline": [
+        "6c"
+      ],
+      "neural": [
+        "6d"
+      ]
+    },
+    {
+      "card": "6h",
+      "baseline": [
+        "9s"
+      ],
+      "neural": [
+        "6h"
+      ]
+    },
+    {
+      "card": "6s",
+      "baseline": [
+        "6c",
+        "",
+        ""
+      ],
+      "neural": [
+        "6s"
+      ]
+    },
+    {
+      "card": "7c",
+      "baseline": [
+        "5h"
+      ],
+      "neural": [
+        "7c"
+      ]
+    },
+    {
+      "card": "7d",
+      "baseline": [
+        "5c"
+      ],
+      "neural": [
+        "7d"
+      ]
+    },
+    {
+      "card": "7h",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "7h"
+      ]
+    },
+    {
+      "card": "7s",
+      "baseline": [
+        "6c"
+      ],
+      "neural": [
+        "7s"
+      ]
+    },
+    {
+      "card": "8c",
+      "baseline": [
+        "8h"
+      ],
+      "neural": [
+        "8c"
+      ]
+    },
+    {
+      "card": "8d",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "8d"
+      ]
+    },
+    {
+      "card": "8h",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "8h"
+      ]
+    },
+    {
+      "card": "8s",
+      "baseline": [
+        "8c"
+      ],
+      "neural": [
+        "8s"
+      ]
+    },
+    {
+      "card": "9c",
+      "baseline": [
+        "9d"
+      ],
+      "neural": [
+        "9c"
+      ]
+    },
+    {
+      "card": "9d",
+      "baseline": [
+        "6s"
+      ],
+      "neural": [
+        "9d"
+      ]
+    },
+    {
+      "card": "9h",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "9h"
+      ]
+    },
+    {
+      "card": "9s",
+      "baseline": [
+        "8s",
+        ""
+      ],
+      "neural": [
+        "9s"
+      ]
+    },
+    {
+      "card": "Tc",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "Tc"
+      ]
+    },
+    {
+      "card": "Td",
+      "baseline": [
+        "8s"
+      ],
+      "neural": [
+        "Td"
+      ]
+    },
+    {
+      "card": "Th",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "Th"
+      ]
+    },
+    {
+      "card": "Ts",
+      "baseline": [
+        ""
+      ],
+      "neural": [
+        "Ts"
+      ]
+    },
+    {
+      "card": "Jc",
+      "baseline": [
+        "Qc",
+        "8h"
+      ],
+      "neural": [
+        "Jc"
+      ]
+    },
+    {
+      "card": "Jd",
+      "baseline": [
+        "",
+        ""
+      ],
+      "neural": [
+        "Jd"
+      ]
+    },
+    {
+      "card": "Jh",
+      "baseline": [
+        "Kh"
+      ],
+      "neural": [
+        "Jh"
+      ]
+    },
+    {
+      "card": "Js",
+      "baseline": [
+        "",
+        ""
+      ],
+      "neural": [
+        "Js"
+      ]
+    },
+    {
+      "card": "Qc",
+      "baseline": [],
+      "neural": [
+        "Qc"
+      ]
+    },
+    {
+      "card": "Qd",
+      "baseline": [],
+      "neural": [
+        "Qd"
+      ]
+    },
+    {
+      "card": "Qh",
+      "baseline": [
+        "8c"
+      ],
+      "neural": [
+        "Qh"
+      ]
+    },
+    {
+      "card": "Qs",
+      "baseline": [],
+      "neural": [
+        "Qs"
+      ]
+    },
+    {
+      "card": "Kc",
+      "baseline": [],
+      "neural": [
+        "Kc"
+      ]
+    },
+    {
+      "card": "Kd",
+      "baseline": [],
+      "neural": [
+        "Kd"
+      ]
+    },
+    {
+      "card": "Kh",
+      "baseline": [
+        "",
+        "Kc"
+      ],
+      "neural": [
+        "Kh"
+      ]
+    },
+    {
+      "card": "Ks",
+      "baseline": [],
+      "neural": [
+        "Ks"
+      ]
+    },
+    {
+      "card": "Ac",
+      "baseline": [
+        "Ac"
+      ],
+      "neural": [
+        "Ac"
+      ]
+    },
+    {
+      "card": "Ad",
+      "baseline": [
+        "Ad"
+      ],
+      "neural": [
+        "Ad"
+      ]
+    },
+    {
+      "card": "Ah",
+      "baseline": [
+        "Ah"
+      ],
+      "neural": [
+        "Ah"
+      ]
+    },
+    {
+      "card": "As",
+      "baseline": [
+        "Kh"
+      ],
+      "neural": [
+        "Ac"
+      ]
+    },
+    {
+      "card": "2s 8s As Ad",
+      "baseline": [],
+      "neural": [
+        "2s",
+        "As",
+        "8s",
+        "Ad"
+      ]
+    },
+    {
+      "card": "6s Ad As Ks",
+      "baseline": [
+        "Kc",
+        ""
+      ],
+      "neural": [
+        "6s",
+        "As",
+        "",
+        "8s"
+      ]
+    },
+    {
+      "card": "2s 8s As Ad",
+      "baseline": [],
+      "neural": [
+        "2s",
+        "As",
+        "Qs",
+        "Ad"
+      ]
+    },
+    {
+      "card": "2s 8s As Ad",
+      "baseline": [
+        "Kh"
+      ],
+      "neural": [
+        "2s",
+        "As",
+        "8s",
+        "Ad"
+      ]
+    },
+    {
+      "card": "2s 8s As Ad",
+      "baseline": [
+        "5d",
+        "Kc",
+        "Kc",
+        "Ks"
+      ],
+      "neural": [
+        "Kh",
+        "8s",
+        "As",
+        "Ad"
+      ]
+    },
+    {
+      "card": "7c Ad Qs 4s 7h 4h Ks",
+      "baseline": [
+        "Ks"
+      ],
+      "neural": [
+        "7c",
+        "Kc",
+        "",
+        "",
+        "Ad",
+        "",
+        "4s",
+        "",
+        "7h",
+        "Kc"
+      ]
+    },
+    {
+      "card": "Kc 7c 7h 4h Ad 4s Qs",
+      "baseline": [],
+      "neural": [
+        "7s",
+        "Kc",
+        "7h",
+        ""
+      ]
+    }
+  ]
+}

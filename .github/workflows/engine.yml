@@ -46,6 +46,15 @@ jobs:
       - run: python -m pytest -q tests/test_learning.py tests/test_review.py
       - run: python -m experiments.learning --quick --workers 1
       - run: python -m experiments.adaptive --quick
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Compare shipped neural scanner with templates
+        run: |
+          python -m experiments.vision_data
+          node experiments/vision_benchmark.mjs
+          node experiments/vision_benchmark.mjs --neural
+          node -e "const a=require('./experiments/vision-results.json').all, b=require('./experiments/neural-results.json').all; require('node:assert')(b.correct>a.correct && b.exact>a.exact && b.precision>a.precision)"
 
   live:
     runs-on: ubuntu-latest

@@ -1,12 +1,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { recognize } from "../web/src/vision.ts";
-const folder = process.argv[2] ?? "runs/vision";
+import { recognize, scan } from "../web/src/vision.ts";
+const folder =
+  process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? "runs/vision";
+const neural = process.argv.includes("--neural");
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const manifest = json(folder + "/manifest.json"),
   templates = json("web/src/glyphs.json");
+const model = neural ? json("web/src/vision-model.json") : null;
 const rows = manifest.map((scene) => {
   const gray = readFileSync(folder + "/" + scene.file);
-  const predictions = recognize(gray, scene.width, scene.height, templates);
+  const predictions = model
+    ? scan(gray, scene.width, scene.height, model)
+    : recognize(gray, scene.width, scene.height, templates);
   const seen = new Set();
   const observations = predictions.map((p) => {
     const match = scene.truth.findIndex(
@@ -26,7 +31,9 @@ const rows = manifest.map((scene) => {
   });
   return { ...scene, observations };
 });
-const cuts = [0, 0.45, 0.55, 0.65, 0.75, 0.85, 1.01];
+const cuts = neural
+  ? [0, 0.5, 0.8, 0.9, 0.97, 0.995, 1.01]
+  : [0, 0.45, 0.55, 0.65, 0.75, 0.85, 1.01];
 const bucket = (score) => cuts.findIndex((v, i) => i > 0 && score < v) - 1;
 const calibration = rows
   .filter((r) => r.split === "calibration")
@@ -100,7 +107,7 @@ const result = {
   ),
 };
 writeFileSync(
-  "web/src/vision-confidence.json",
+  neural ? "web/src/neural-confidence.json" : "web/src/vision-confidence.json",
   JSON.stringify({
     cuts,
     confidence,
@@ -110,7 +117,9 @@ writeFileSync(
   }) + "\n",
 );
 writeFileSync(
-  "experiments/vision-results.json",
+  neural
+    ? "experiments/neural-results.json"
+    : "experiments/vision-results.json",
   JSON.stringify(result, null, 2) + "\n",
 );
 console.log(result.all, result.conditions);
