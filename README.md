@@ -1,16 +1,24 @@
 # PokerNight
 
-PokerNight is a Texas Hold'em research and training project. The first milestone is a playable Python rules engine for simulated hands. It runs locally with Python 3.11+ and has no runtime dependencies.
+PokerNight is a Texas Hold'em research and training project. The Python engine, equity calculator and three baseline players run locally with Python 3.11+ and the standard library. Plotting the experiment results uses an optional Matplotlib environment.
 
 | Mode | Available now | Planned |
 | --- | --- | --- |
-| AI Training | Single-hand simulation, legal moves, player observations and reproducible deals | Monte Carlo equity, baseline opponents, game theory and PyTorch self-play |
+| AI Training | Rules engine, Monte Carlo and exact equity, three baseline opponents, paired experiments | Game theory and PyTorch self-play |
 | Poker Night | Design proposal | Phone-based joining, buy-ins, stacks, pots and session history |
 | Hand Analysis | Replay of simulated hands with a known deck | Completed-hand entry, decision review, charts and photo import |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
 [Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
+
+## Research snapshot
+
+In [12,000 simulated hands](experiments/reference/README.md), the fixed rule-based player finished ahead of both simpler baselines. The paired interval for random versus check/call included zero. This measures a specific three-player lineup with fresh stacks, and generalization to new opponents remains open.
+
+![Simulation error across sample sizes on the turn and river](experiments/reference/accuracy.png)
+
+See the [methods and reproduction guide](docs/experiments.md) for policy definitions, uncertainty calculations and limitations.
 
 ## Run the first hand
 
@@ -25,6 +33,22 @@ python -m venv .venv
 On Linux or macOS use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
 The [example](examples/play_hand.py) starts with stacks of 10, 20 and 50. Aces win the 30-chip main pot. Kings win the 20-chip side pot. The third player keeps the 30 uncommitted chips. The script then verifies that replaying the actions produces an identical final state.
+
+## Compare an estimate with exact equity
+
+Run these commands in the same PowerShell session. The first samples 2,048 possible rivers with replacement across trials. The second visits each of the 44 remaining cards once. The draw wins on 13 cards, giving **29.5455% equity**.
+
+```powershell
+.\.venv\Scripts\python.exe -m pokernight.equity --hero "Kh Qh" --board "Jh Th 2c 3s" --opponent "As Ad" --samples 2048 --seed 42
+.\.venv\Scripts\python.exe -m pokernight.equity --hero "Kh Qh" --board "Jh Th 2c 3s" --opponent "As Ad" --exact
+```
+
+For the full study, install the plotting dependencies in a Python 3.11 environment and generate a local report under `runs/baselines/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r experiments/requirements.txt
+.\.venv\Scripts\python.exe -m experiments.run
+```
 
 ## Use the engine
 

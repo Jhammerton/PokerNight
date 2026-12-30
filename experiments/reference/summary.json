@@ -1,0 +1,244 @@
+{
+  "provenance": {
+    "base_commit": "c37c84978df8fd703d26da711dcf6bfdf76e60a6",
+    "source_sha256": "c70e8f87abd4f1557d21e2c35f40e21ad50ec84841eef09c061d7e4843155fb5",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel"
+  },
+  "settings": {
+    "sample_sizes": [
+      32,
+      128,
+      512,
+      2048
+    ],
+    "trials": 100,
+    "groups": 2000,
+    "resamples": 3000,
+    "equity_seed": 71203,
+    "deck_seed": 27455,
+    "policy_seed": 38812,
+    "bootstrap_seed": 94506
+  },
+  "table": {
+    "stacks": [
+      200,
+      200,
+      200
+    ],
+    "button": 0,
+    "small_blind": 1,
+    "big_blind": 2
+  },
+  "hands": 12000,
+  "scores": {
+    "random": {
+      "bb_per_100": -160.975,
+      "interval95": [
+        -238.98614583333332,
+        -84.50166666666668
+      ]
+    },
+    "check_call": {
+      "bb_per_100": -156.26666666666665,
+      "interval95": [
+        -238.58302083333334,
+        -70.93052083333333
+      ]
+    },
+    "rule_based": {
+      "bb_per_100": 317.2416666666667,
+      "interval95": [
+        255.50072916666667,
+        378.29729166666664
+      ]
+    },
+    "random - check_call": {
+      "bb_per_100": -4.708333333333343,
+      "interval95": [
+        -157.77447916666668,
+        145.45083333333332
+      ]
+    },
+    "random - rule_based": {
+      "bb_per_100": -478.2166666666667,
+      "interval95": [
+        -590.9045833333333,
+        -369.3247916666666
+      ]
+    },
+    "check_call - rule_based": {
+      "bb_per_100": -473.5083333333333,
+      "interval95": [
+        -595.2496874999999,
+        -348.14531250000005
+      ]
+    }
+  },
+  "equity": {
+    "Turn": {
+      "scenario": {
+        "hero": [
+          {
+            "rank": 13,
+            "suit": "h"
+          },
+          {
+            "rank": 12,
+            "suit": "h"
+          }
+        ],
+        "board": [
+          {
+            "rank": 11,
+            "suit": "h"
+          },
+          {
+            "rank": 10,
+            "suit": "h"
+          },
+          {
+            "rank": 2,
+            "suit": "c"
+          },
+          {
+            "rank": 3,
+            "suit": "s"
+          }
+        ],
+        "opponents": [
+          [
+            {
+              "rank": 14,
+              "suit": "s"
+            },
+            {
+              "rank": 14,
+              "suit": "d"
+            }
+          ]
+        ]
+      },
+      "exact": {
+        "samples": 44,
+        "seed": null,
+        "wins": 13,
+        "ties": 0,
+        "losses": 31,
+        "equity": 0.29545454545454547,
+        "standard_error": 0.0,
+        "interval95": [
+          0.29545454545454547,
+          0.29545454545454547
+        ]
+      },
+      "exact_ms": 9.342800010927022,
+      "trials": [
+        {
+          "samples": 32,
+          "mean_absolute_error": 0.06389204545454547,
+          "median_ms": 5.428750009741634,
+          "coverage": 1.0
+        },
+        {
+          "samples": 128,
+          "mean_absolute_error": 0.032322443181818185,
+          "median_ms": 7.680150039959699,
+          "coverage": 0.99
+        },
+        {
+          "samples": 512,
+          "mean_absolute_error": 0.017507102272727275,
+          "median_ms": 9.378650051075965,
+          "coverage": 0.99
+        },
+        {
+          "samples": 2048,
+          "mean_absolute_error": 0.007790749289772728,
+          "median_ms": 14.152250078041106,
+          "coverage": 1.0
+        }
+      ]
+    },
+    "River": {
+      "scenario": {
+        "hero": [
+          {
+            "rank": 8,
+            "suit": "h"
+          },
+          {
+            "rank": 7,
+            "suit": "d"
+          }
+        ],
+        "board": [
+          {
+            "rank": 13,
+            "suit": "c"
+          },
+          {
+            "rank": 7,
+            "suit": "s"
+          },
+          {
+            "rank": 4,
+            "suit": "d"
+          },
+          {
+            "rank": 2,
+            "suit": "h"
+          },
+          {
+            "rank": 2,
+            "suit": "c"
+          }
+        ],
+        "opponents": [
+          null
+        ]
+      },
+      "exact": {
+        "samples": 990,
+        "seed": null,
+        "wins": 667,
+        "ties": 62,
+        "losses": 261,
+        "equity": 0.705050505050505,
+        "standard_error": 0.0,
+        "interval95": [
+          0.705050505050505,
+          0.705050505050505
+        ]
+      },
+      "exact_ms": 75.80979994963855,
+      "trials": [
+        {
+          "samples": 32,
+          "mean_absolute_error": 0.0575385101010101,
+          "median_ms": 3.6987499915994704,
+          "coverage": 1.0
+        },
+        {
+          "samples": 128,
+          "mean_absolute_error": 0.027776751893939397,
+          "median_ms": 12.63725000899285,
+          "coverage": 1.0
+        },
+        {
+          "samples": 512,
+          "mean_absolute_error": 0.014486663510101007,
+          "median_ms": 48.086299968417734,
+          "coverage": 1.0
+        },
+        {
+          "samples": 2048,
+          "mean_absolute_error": 0.008391345091540403,
+          "median_ms": 177.43675003293902,
+          "coverage": 1.0
+        }
+      ]
+    }
+  }
+}

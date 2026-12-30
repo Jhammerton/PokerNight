@@ -2,7 +2,7 @@
 
 PokerNight has three modes. Training runs simulated games, Poker Night manages an in-person table, and Hand Analysis reviews finished hands. The first release unit is one fully testable hand. A hand is small enough to replay exactly and exercises the rules that every later experiment depends on.
 
-## 1. Establish a rules engine
+## 1. Establish a rules engine (complete)
 
 Build a standalone Python package for 2–9 player no-limit Texas Hold'em. Start with valid cards and best-five ranking, then add dealing, betting and settlement. Use integer chips, an explicit button, configurable blinds and a reproducible deal. Document house rules.
 
@@ -13,7 +13,9 @@ Build a standalone Python package for 2–9 player no-limit Texas Hold'em. Start
 - Test chip and card invariants over generated hands. Verify the five-card evaluator against all 2,598,960 combinations separately from the fast test suite.
 - Provide a runnable example and continuous integration. Keep runtime dependencies empty.
 
-## 2. Measure equity and build baselines
+## 2. Measure equity and build baselines (complete)
+
+[Methods and commands](experiments.md) · [Reference results](../experiments/reference/README.md)
 
 Build an offline equity calculator for a known hero hand, known board and either known opponents or uniformly sampled legal holdings. Define equity as expected fractional pot share, counting a three-way tie as one third. Sample without replacement. Add weighted ranges later with explicit blocker handling.
 
@@ -23,7 +25,7 @@ Build an offline equity calculator for a known hero hand, known board and either
 
 **Exit criteria** A documented command reproduces a baseline report. Include an accuracy versus runtime plot and tests proving hidden cards cannot affect an agent's observation at a fixed public history.
 
-## 3. Train and evaluate policies
+## 3. Train and evaluate policies (next)
 
 First solve a small imperfect-information game such as Kuhn poker with counterfactual regret minimization (CFR). Compare its average strategy to a known game value and calculate exploitability in that small game. Then create a heads-up Hold'em environment with discrete legal bet sizes, masked actions and terminal chip-delta rewards. Train a PyTorch policy with self-play against a pool of frozen opponents. Start on CPU.
 
