@@ -47,7 +47,9 @@ Support manual entry and import of completed simulated hands. Validate card uniq
 
 **Exit criteria** Replay a saved fixture and match engine results. Changing the river cannot change a flop estimate with the same inputs and seed. Live sessions cannot submit hands to review before closure of the relevant hand. Unknown cards remain unknown.
 
-## 6. Explore photo import (next)
+## 6. Explore photo import (v0.6.0 prototype)
+
+The [browser prototype and synthetic benchmark](vision.md) are available. Validation on physical decks remains open.
 
 Use consented or synthetic photographs for offline, completed-hand entry. Split data by physical deck and capture session. Measure per-card precision/recall, exact full-hand accuracy and calibration under glare and occlusion. Require user confirmation, flag duplicates and provide manual fallback. Avoid retaining raw photos by default.
 
