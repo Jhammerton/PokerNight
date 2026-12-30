@@ -73,6 +73,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Practice */
+        post: operations["practice_api_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews": {
         parameters: {
             query?: never;
@@ -357,6 +374,64 @@ export interface components {
              * @default 0
              */
             wins: number;
+        };
+        /** PracticeCommand */
+        PracticeCommand: {
+            /**
+             * Opponent
+             * @enum {string}
+             */
+            opponent: "self_play" | "random" | "rule_based" | "check_call";
+            /**
+             * Command
+             * @enum {string}
+             */
+            command: "open" | "next" | "fold" | "call" | "check" | "raise_to";
+            /** Revision */
+            revision?: number | null;
+            /** Target */
+            target?: number | null;
+        };
+        /** PracticeState */
+        PracticeState: {
+            /**
+             * Opponent
+             * @enum {string}
+             */
+            opponent: "self_play" | "random" | "rule_based" | "check_call";
+            /** Revision */
+            revision: number;
+            /** Hands */
+            hands: number;
+            /** Wins */
+            wins: number;
+            /** Net */
+            net: number;
+            /** Button */
+            button: number;
+            /** Street */
+            street: string;
+            /** Stacks */
+            stacks: number[];
+            /** Bets */
+            bets: number[];
+            /** Pot */
+            pot: number;
+            /** Cards */
+            cards: string[];
+            /** Board */
+            board: string[];
+            /** Events */
+            events: string[];
+            /** Cost */
+            cost: number | null;
+            /** Minimum */
+            minimum: number | null;
+            /** Maximum */
+            maximum: number | null;
+            /** Result */
+            result: string | null;
+            record: components["schemas"]["History"] | null;
         };
         /** Requester */
         Requester: {
@@ -686,6 +761,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Snapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    practice_api_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeState"];
                 };
             };
             /** @description Validation Error */

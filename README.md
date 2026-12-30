@@ -4,13 +4,21 @@ PokerNight combines an in-person table manager with an offline Texas Hold'em res
 
 | Mode | Available now | Planned |
 | --- | --- | --- |
-| AI Training | Rules engine, Monte Carlo and exact equity, baseline opponents, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
+| AI Training | Play heads-up against four opponents, review decisions, run equity experiments, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
 | Poker Night | Host approval, phone joining, buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
 | Hand Analysis | Manual entry, simulator imports, street replay, equity and policy comparisons and [photo-assisted entry](docs/vision.md) | Evaluation on physical decks |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
 [Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
+
+## Play against AI
+
+<img src="docs/screenshots/practice.png" width="300" alt="Heads-up practice on the flop with a check or adjustable bet">
+
+After [local setup](docs/live.md), choose **Play against AI** in the lobby. Each opponent has a separate table on this browser. Practice with the exported self-play model, a rule-based player, a random player or a bot that always checks or calls. The four policies have different styles and no difficulty ranking.
+
+For a first hand, select **Check / call**, call the small blind and check through the flop, turn and river. Choose **Save & review decisions** to see equity and compare your choices with the trained policy. Use the browser back button to return. **Next hand** replaces the previous deal, rotates the button and resets stacks to 40 chips. Hands, wins and net chips accumulate per opponent. Only saved hands enter the replay library.
 
 ## Host a poker night
 

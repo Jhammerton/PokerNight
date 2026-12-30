@@ -10,7 +10,7 @@ const pct = (v: number) => (100 * v).toFixed(1) + "%";
 const streets = ["Preflop", "Flop", "Turn", "River", "Result"];
 const suits: Record<string, string> = { c: "♣", d: "♦", h: "♥", s: "♠" };
 
-function Cards({ cards, count }: { cards: string[]; count: number }) {
+export function Cards({ cards, count }: { cards: string[]; count: number }) {
   return (
     <div className="playingCards">
       {Array.from({ length: count }, (_, i) => {
