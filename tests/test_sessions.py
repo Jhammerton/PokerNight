@@ -94,7 +94,10 @@ def test_authorization_pending_reject_and_strategy_boundary(app):
     assert other.post("/api/join", json={"code": table["code"], "name": "ALEX"}).status_code == 409
     issue(host, table, "equity", status=422)
     issue(host, table, "buy", player=table["me"], amount=5, cards="As Kd", status=422)
+    injected = {"opponent": "random", "command": "open", "session_id": table["id"]}
+    assert host.post("/api/practice", json=injected).status_code == 422
     assert {p for p in app.openapi()["paths"] if not p.startswith("/api/reviews")} == {
+        "/api/practice",
         "/api/tables",
         "/api/join",
         "/api/tables/{sid}",
@@ -226,3 +229,25 @@ def test_private_review_requires_verified_closed_session(app):
     outsider.delete(url)
     assert host.get(url).json() == saved
     assert host.delete(url).status_code == 204 and host.get(path).json() == []
+
+
+@pytest.mark.parametrize("opponent", ["random", "check_call", "self_play", "rule_based"])
+def test_practice_is_private_resumable_and_replayable(app, opponent):
+    phone = client(app)
+    path = "/api/practice"
+    opening = {"opponent": opponent, "command": "open"}
+    state = phone.post(path, json=opening).json()
+    assert state["record"] is None and len(state["cards"]) == 2
+    assert "deck" not in state and "holes" not in state
+    raise_to = dict(opening, command="raise_to", revision=0, target=40)
+    assert phone.post(path, json=dict(raise_to, target=3)).status_code == 422
+    assert phone.post(path, json=opening).json() == state
+    end = phone.post(path, json=raise_to).json()
+    assert end["hands"] == 1 and sum(end["stacks"]) == 80
+    assert end["net"] == end["stacks"][0] - 40
+    assert phone.post(path, json=raise_to).status_code == 409
+    assert phone.post(path, json=opening).json() == end
+    assert client(app).post(path, json=opening).json()["hands"] == 0
+    assert phone.post("/api/reviews", json={"record": end["record"]}).status_code == 200
+    following = phone.post(path, json=dict(opening, command="next", revision=1)).json()
+    assert following["button"] == 1 and following["revision"] == 2

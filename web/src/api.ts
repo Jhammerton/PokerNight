@@ -28,7 +28,12 @@ export class ApiError extends Error {
 }
 export async function request<T>(
   path: string,
-  body?: Create | Join | Models["Command"] | Models["Submission"],
+  body?:
+    | Models["PracticeCommand"]
+    | Create
+    | Join
+    | Models["Command"]
+    | Models["Submission"],
 ): Promise<T> {
   const res = await fetch("/api/" + path, {
     method: body ? "POST" : "GET",

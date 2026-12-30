@@ -53,6 +53,10 @@ The [browser prototype and synthetic benchmark](vision.md) are available. Valida
 
 Use consented or synthetic photographs for offline, completed-hand entry. Split data by physical deck and capture session. Measure per-card precision/recall, exact full-hand accuracy and calibration under glare and occlusion. Require user confirmation, flag duplicates and provide manual fallback. Avoid retaining raw photos by default.
 
+## 7. Play against AI (v0.7.0)
+
+The browser practice table uses the heads-up simulator, four selectable opponents and the completed-hand review library. PostgreSQL stores the current deal and cumulative results per device and opponent. The API tests cover isolation, stale actions and settlement. The browser test covers reconnecting on the flop, moving all-in, saving the review and returning to the next deal. See the [worked example](../README.md#play-against-ai).
+
 ## Delivery sequence
 
 Milestones 2 and 3 form the research track. Session management can start after milestone 1, independently of training. Review depends on the replay and equity interfaces, and can ship before a learned policy is ready. For each milestone publish the scope, reproducible commands, tests, limitations and one worked example in the repository.

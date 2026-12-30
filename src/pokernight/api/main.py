@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pokernight.sessions.ledger import Command
 
 from . import store
+from .practice import practice_routes
 from .reviews import review_routes
 
 COOKIE = "pn_device"
@@ -38,7 +39,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     app = FastAPI(
         title="PokerNight",
-        version="0.6.0",
+        version="0.7.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -103,6 +104,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
+    app.include_router(practice_routes(url, identity))
     app.include_router(review_routes(url, identity))
     dist = Path(os.environ.get("POKERNIGHT_WEB_DIR", "web/dist"))
     if dist.is_dir():

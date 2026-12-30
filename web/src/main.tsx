@@ -28,6 +28,7 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
+import { Practice } from "./Practice";
 import { Reviews } from "./Reviews";
 import { Form, type Modal } from "./Forms";
 import {
@@ -90,6 +91,16 @@ function Lobby({
         </div>
         <Art />
       </section>
+      <a className="panel sessionLink reviewLink" href="#practice">
+        <div className="tile">
+          <Spade fill="currentColor" />
+        </div>
+        <div className="grow">
+          <b>Play against AI</b>
+          <small>Heads-up practice and decision review</small>
+        </div>
+        <ArrowRight />
+      </a>
       <a className="panel sessionLink reviewLink" href="#review">
         <div className="tile">
           <ChartNoAxesCombined />
@@ -429,7 +440,8 @@ function Live({
 
 function App() {
   const [page, setPage] = useState(location.hash.slice(1));
-  const reviewing = page === "review" || page.startsWith("review/");
+  const reviewing =
+    page === "practice" || page === "review" || page.startsWith("review/");
   const [tables, setTables] = useState<Info[]>([]);
   const [table, setTable] = useState<Table>();
   const [modal, setModal] = useState<{ kind: Modal; table?: Table }>();
@@ -583,7 +595,9 @@ function App() {
             Unable to sync. Changes are paused until you reconnect.
           </p>
         )}
-        {reviewing ? (
+        {page === "practice" ? (
+          online && <Practice />
+        ) : reviewing ? (
           online && <Reviews key={page} page={page} />
         ) : page ? (
           table ? (
