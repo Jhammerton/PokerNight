@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Plus, X, ArrowUp, Trash2 } from "lucide-react";
-import { recognize, type Detection } from "./vision";
-import glyphs from "./glyphs.json";
-import calibration from "./vision-confidence.json";
+import { scan, type Detection } from "./vision";
+import network from "./vision-model.json";
+import calibration from "./neural-confidence.json";
 import "./photo.css";
 
 type Props = {
@@ -111,7 +111,7 @@ function PhotoDialog({
           (299 * rgba[i * 4] + 587 * rgba[i * 4 + 1] + 114 * rgba[i * 4 + 2]) /
             1000,
         );
-      const boxes = recognize(gray, w, h, glyphs);
+      const boxes = scan(gray, w, h, network);
       boxes.forEach((p, i) => outline(ctx, p, i + 1));
       setRows(
         boxes.map((p, index) => {

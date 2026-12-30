@@ -36,8 +36,8 @@ test("local photo entry requires confirmation and catches cards in another seat"
     .setInputFiles("public/sample-cards.jpg");
   const card = (i: number) => page.getByLabel("Card " + i, { exact: true });
   await expect(card(2)).toBeVisible();
-  await card(1).selectOption("Jh");
-  await card(2).selectOption("7c");
+  await expect(card(1)).toHaveValue("Jh");
+  await expect(card(2)).toHaveValue("7c");
   const confirm = page.getByRole("button", { name: /Confirm seat 1/ });
   await expect(confirm).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("Duplicate card");
