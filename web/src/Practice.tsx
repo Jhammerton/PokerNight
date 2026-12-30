@@ -9,12 +9,15 @@ type Models = components["schemas"];
 type Command = Models["PracticeCommand"];
 type Opponent = Command["opponent"];
 const opponents = {
+  adaptive: "Adaptive AI",
   self_play: "Self-play AI",
   rule_based: "Rule-based",
   check_call: "Check / call",
   random: "Random",
 };
 const descriptions = {
+  adaptive:
+    "Chooses a strategy using its cards and your first action in past hands.",
   self_play: "A neural policy trained against earlier versions of itself.",
   rule_based: "Uses starting hands, made hands and the price to call.",
   check_call: "Checks when possible and calls every bet.",
@@ -26,7 +29,7 @@ export function Practice() {
     const last = sessionStorage.getItem("practiceOpponent");
     return last && Object.hasOwn(opponents, last)
       ? (last as Opponent)
-      : "self_play";
+      : "adaptive";
   });
   const [hand, setHand] = useState<Models["PracticeState"]>();
   const [target, setTarget] = useState(0);
@@ -218,6 +221,12 @@ export function Practice() {
                   Net chips<b>{delta(hand.net)}</b>
                 </small>
               </div>
+              {hand.profile && (
+                <small>
+                  First actions tracked: {hand.profile.observed} · Folds:{" "}
+                  {hand.profile.folds} · Raises: {hand.profile.raises}
+                </small>
+              )}
               <small>
                 {descriptions[opponent]} Each deal starts with 40 chips and 1 /
                 2 blinds.

@@ -39,7 +39,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     app = FastAPI(
         title="PokerNight",
-        version="0.7.0",
+        version="0.8.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,

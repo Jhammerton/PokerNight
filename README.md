@@ -16,7 +16,7 @@ Live sessions are for table management. Strategy tools are reserved for simulate
 
 <img src="docs/screenshots/practice.png" width="300" alt="Heads-up practice on the flop with a check or adjustable bet">
 
-After [local setup](docs/live.md), choose **Play against AI** in the lobby. Each opponent has a separate table on this browser. Practice with the exported self-play model, a rule-based player, a random player or a bot that always checks or calls. The four policies have different styles and no difficulty ranking.
+After [local setup](docs/live.md), choose **Play against AI** in the lobby. Each opponent has a separate table on this browser. **Adaptive AI** learns your opening tendencies from completed practice hands. You can also play against the original self-play network, a rule-based player, a random player or a bot that always checks or calls.
 
 For a first hand, select **Check / call**, call the small blind and check through the flop, turn and river. Choose **Save & review decisions** to see equity and compare your choices with the trained policy. Use the browser back button to return. **Next hand** replaces the previous deal, rotates the button and resets stacks to 40 chips. Hands, wins and net chips accumulate per opponent. Only saved hands enter the replay library.
 
@@ -33,6 +33,8 @@ The [live session guide](docs/live.md) covers setup, sharing a table with phones
 The offline engine, equity calculator, three baseline players and Kuhn solver use Python 3.11+ and the standard library. Neural self-play and plotting use optional PyTorch and Matplotlib packages.
 
 ## Research snapshot
+
+The [adaptive strategy experiment](docs/adaptive.md) compares three policies against six simulated opponents. Across the three held-out policies the new selector earned +139.2 big blinds per 100 hands. A version trained without opponent history earned +136.5. The paired interval for the difference includes zero.
 
 In a [heads-up self-play study](experiments/selfplay/README.md), the policy with three raise sizes improved from −28.9 to +17.4 big blinds per 100 hands across five fixed opponents. It still lost to both new opponents. Its final opening strategy treated pocket aces and seven-deuce offsuit almost alike. The [failure analysis](docs/learning.md) examines that result and the limits of the experiment.
 

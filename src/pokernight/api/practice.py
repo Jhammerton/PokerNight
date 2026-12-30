@@ -22,11 +22,12 @@ from pokernight.engine import (
 from pokernight.review.analysis import Chips, History, Input
 from pokernight.review.export import export_hand
 from pokernight.review.policy import probabilities
+from pokernight.training.adaptive import Profile, adaptive
 from pokernight.training.agents import BASELINES
 
 from .store import connect
 
-Opponent = Literal["self_play", "random", "rule_based", "check_call"]
+Opponent = Literal["adaptive", "self_play", "random", "rule_based", "check_call"]
 RNG = SystemRandom()
 
 
@@ -56,6 +57,7 @@ class PracticeState(Input):
     maximum: int | None
     result: str | None
     record: History | None
+    profile: Profile | None
 
 
 def deal():
@@ -73,10 +75,12 @@ def play_action(hand: Hand, action: Action, events: list) -> Hand:
     return updated
 
 
-def play_bot(hand: Hand, opponent: Opponent, events: list) -> Hand:
+def play_bot(hand: Hand, opponent: Opponent, events: list, profile: Profile) -> Hand:
     while hand.actor == 1:
         view = hand.observe(1)
-        if opponent == "self_play":
+        if opponent == "adaptive":
+            action = adaptive(view, RNG, profile)
+        elif opponent == "self_play":
             actions, weights = zip(*probabilities(view), strict=True)
             action = RNG.choices(actions, weights)[0]
         else:
@@ -122,6 +126,7 @@ def snapshot(row, hand: Hand) -> PracticeState:
         maximum=legal.max_raise_to if legal else None,
         result=result,
         record=record,
+        profile=Profile(**row["profile"]) if row["opponent"] == "adaptive" else None,
     )
 
 
@@ -161,20 +166,25 @@ def practice_routes(url, identity):
                     )
                 except IllegalAction as exc:
                     raise HTTPException(422, str(exc)) from exc
-            hand = play_bot(hand, form.opponent, row["actions"])
+            profile = Profile(**row["profile"])
+            hand = play_bot(hand, form.opponent, row["actions"], profile)
             if hand.result:
+                if form.opponent == "adaptive":
+                    profile = profile.update(hand.history, rival=0)
                 gain = hand.stacks[0] - 40
                 row["net"] += gain
                 row["hands"] += 1
                 row["wins"] += int(gain > 0)
             row["revision"] += 1
+            row["profile"] = asdict(profile)
             db.execute(
                 """
-                UPDATE practice SET deck=%(deck)s,button=%(button)s,actions=%(actions)s,
+                UPDATE practice SET profile=%(profile)s,
+                deck=%(deck)s,button=%(button)s,actions=%(actions)s,
                 revision=%(revision)s,hands=%(hands)s,wins=%(wins)s,net=%(net)s
                 WHERE owner=%(owner)s AND opponent=%(opponent)s
                 """,
-                {**row, "actions": Jsonb(row["actions"])},
+                {**row, "actions": Jsonb(row["actions"]), "profile": Jsonb(row["profile"])},
             )
             return snapshot(row, hand)
 

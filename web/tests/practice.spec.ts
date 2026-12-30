@@ -5,7 +5,13 @@ test("practice resumes a hand, settles once and opens the completed review", asy
 }, info) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Play against AI/ }).click();
+  await expect(page.getByLabel("Opponent")).toHaveValue("adaptive");
+  await page.getByRole("button", { name: "Fold", exact: true }).click();
+  await expect(
+    page.getByText(/First actions tracked: 1 · Folds: 1/),
+  ).toBeVisible();
   await page.getByLabel("Opponent").selectOption("check_call");
+  await expect(page.getByText(/First actions tracked/)).toHaveCount(0);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(page.locator(".opponentCards .backCard")).toHaveCount(2);
