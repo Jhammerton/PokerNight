@@ -1,0 +1,184 @@
+import os
+from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+
+import pytest
+
+psycopg = pytest.importorskip("psycopg")
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from pokernight.api.main import create_app  # noqa: E402
+from pokernight.api.store import migrate  # noqa: E402
+
+URL = os.environ.get("POKERNIGHT_TEST_DATABASE_URL")
+pytestmark = pytest.mark.skipif(not URL, reason="Requires isolated PostgreSQL test database")
+
+
+@pytest.fixture
+def app():
+    schema = f"test_{uuid4().hex}"
+    with psycopg.connect(URL, autocommit=True) as db:
+        db.execute(f"CREATE SCHEMA {schema}")
+        try:
+            url = psycopg.conninfo.make_conninfo(URL, options=f"-c search_path={schema}")
+            migrate(url)
+            migrate(url)
+            yield create_app(url)
+        finally:
+            db.execute(f"DROP SCHEMA {schema} CASCADE")
+
+
+def client(app):
+    phone = TestClient(app, headers={"X-PokerNight": "1"})
+    connected = phone.get("/api/tables")
+    assert connected.status_code == 200
+    assert "HttpOnly" in connected.headers["set-cookie"]
+    return phone
+
+
+def create(host):
+    data = {
+        "title": "Friday",
+        "name": "Alex",
+        "buy_in": 200,
+        "blinds": {"small": 1, "big": 2},
+        "key": str(uuid4()),
+    }
+    response = host.post("/api/tables", json=data)
+    assert response.status_code == 200, response.text
+    assert host.post("/api/tables", json=data).json() == response.json()
+    return response.json()
+
+
+def endpoint(table):
+    return "/api/tables/" + table["id"]
+
+
+def issue(phone, table, kind, key=None, status=200, **kwargs):
+    r = phone.post(
+        endpoint(table) + "/events",
+        json={
+            "key": key or str(uuid4()),
+            "expected": table["revision"],
+            "operation": {"kind": kind, **kwargs},
+        },
+    )
+    assert r.status_code == status, r.text
+    if status == 200:
+        ledger = r.json()["ledger"]
+        assert (
+            sum(p["bought"] - p["stack"] - p["cashed"] for p in ledger["players"]) == ledger["pot"]
+        )
+    return r.json()
+
+
+def request_seat(phone, table, name="Sam"):
+    r = phone.post("/api/join", json={"code": table["code"].lower(), "name": name})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_authorization_pending_reject_and_strategy_boundary(app):
+    host, guest, other = [client(app) for _ in range(3)]
+    table = create(host)
+    assert other.get(endpoint(table)).status_code == 404
+    assert TestClient(app).get("/api/tables").status_code == 403
+    pending = request_seat(guest, table)
+    assert pending["ledger"] is None and pending["code"] is None and pending["activity"] == []
+    assert request_seat(guest, table) == pending
+    assert len(host.get(endpoint(table)).json()["requests"]) == 1
+    issue(guest, table, "close", status=403)
+    table = issue(host, table, "reject", player=pending["me"])
+    assert guest.get(endpoint(table)).json()["role"] == "rejected"
+    assert other.post("/api/join", json={"code": table["code"], "name": "ALEX"}).status_code == 409
+    issue(host, table, "equity", status=422)
+    issue(host, table, "buy", player=table["me"], amount=5, cards="As Kd", status=422)
+    assert set(app.openapi()["paths"]) == {
+        "/api/tables",
+        "/api/join",
+        "/api/tables/{sid}",
+        "/api/tables/{sid}/events",
+    }
+
+
+def test_full_lifecycle_reconnect_and_history(app):
+    host, guest = client(app), client(app)
+    table = create(host)
+    a = table["me"]
+    b = request_seat(guest, table)["me"]
+    table = issue(host, table, "approve", player=b)
+    assert guest.get(endpoint(table)).json()["role"] == "player"
+    issue(guest, table, "buy", player=b, amount=1, status=403)
+    table = issue(host, table, "buy", player=b, amount=50)
+    table = issue(host, table, "blinds", blinds={"small": 5, "big": 10})
+    table = issue(host, table, "contribute", player=a, amount=40)
+    table = issue(host, table, "contribute", player=b, amount=20)
+    issue(host, table, "close", status=422)
+    issue(host, table, "award", shares=[{"player": a, "amount": 61}], status=422)
+    issue(host, table, "award", shares=[{"player": a, "amount": 30}] * 2, status=422)
+    table = issue(host, table, "award", shares=[{"player": a, "amount": 60}])
+    issue(host, table, "undo", target=table["revision"] - 1, status=409)
+    table = issue(host, table, "undo", target=table["revision"])
+    assert table["ledger"]["hands"] == 0 and table["ledger"]["pot"] == 60
+    table = issue(
+        host, table, "award", shares=[{"player": a, "amount": 25}, {"player": b, "amount": 35}]
+    )
+    table = issue(host, table, "cash", player=a, amount=10)
+    key = str(uuid4())
+    before = table
+    table = issue(host, table, "close", key=key)
+    assert issue(host, before, "close", key=key) == table
+    assert table["closed"] and table["code"] is None
+    issue(host, table, "buy", player=a, amount=40, status=409)
+    reconnect = TestClient(app, headers={"X-PokerNight": "1"}, cookies=guest.cookies)
+    assert reconnect.get("/api/tables").json()[0]["closed"]
+    ledger = reconnect.get(endpoint(table)).json()["ledger"]
+    assert ledger["hands"] == 1 and ledger["volume"] == 60
+    assert [p["cashed"] for p in ledger["players"]] == [185, 265]
+    assert all(p["stack"] == 0 and p["wins"] == 1 for p in ledger["players"])
+
+
+def test_concurrent_edits_and_idempotency(app):
+    host = client(app)
+    table = create(host)
+
+    def send(key):
+        with TestClient(app, headers={"X-PokerNight": "1"}, cookies=host.cookies) as c:
+            return c.post(
+                endpoint(table) + "/events",
+                json={
+                    "key": key,
+                    "expected": table["revision"],
+                    "operation": {"kind": "buy", "player": table["me"], "amount": 25},
+                },
+            ).status_code
+
+    key = str(uuid4())
+    with ThreadPoolExecutor(2) as pool:
+        assert list(pool.map(send, [key, key])) == [200, 200]
+        table = host.get(endpoint(table)).json()
+        assert table["revision"] == 1
+        issue(host, table, "cash", player=table["me"], amount=25, key=key, status=409)
+        assert sorted(pool.map(send, [str(uuid4()), str(uuid4())])) == [200, 409]
+    current = host.get(endpoint(table)).json()
+    assert current["ledger"]["players"][0]["stack"] == 250 and current["revision"] == 2
+    assert len(current["activity"]) == 2
+
+
+def test_invalid_input_rolls_back_and_join_limit(app):
+    host = client(app)
+    table = create(host)
+    for amount in (-1, 0, 1.5, True, 201):
+        issue(host, table, "cash", amount=amount, player=table["me"], status=422)
+    issue(host, table, "buy", amount=50, player=str(uuid4()), status=422)
+    issue(host, table, "blinds", blinds={"small": 5, "big": 3}, status=422)
+    assert host.get(endpoint(table)).json() == table
+    # Boundaries of a fixed minute may occur mid-test.
+    statuses = []
+    for _ in range(62):
+        status = host.post("/api/join", json={"code": "XXXXXX", "name": "Sam"}).status_code
+        statuses.append(status)
+        if status == 429:
+            break
+    assert statuses[0] == 404 and statuses[-1] == 429

@@ -1,0 +1,28 @@
+{
+  "name": "pokernight-live",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "playwright test",
+    "types": "openapi-typescript ../runs/openapi.json -o src/schema.d.ts"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.2.0",
+    "@fontsource/fraunces": "^5.2.0",
+    "lucide-react": "^0.563.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "openapi-typescript": "^7.10.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0",
+    "vite": "^7.3.0"
+  }
+}

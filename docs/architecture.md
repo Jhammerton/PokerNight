@@ -4,7 +4,7 @@ Use a modular monolith with one Python rules package and an independently built 
 
 ```mermaid
 flowchart TB
-    UI[React + TypeScript] -->|HTTPS / WebSocket| API[FastAPI]
+    UI[React + TypeScript] -->|HTTP snapshots and commands| API[FastAPI]
     API --> Live[Session management]
     Live --> DB[(PostgreSQL)]
     API --> Review[Completed-hand review]
@@ -41,9 +41,9 @@ The authoritative simulator sees every card. Its seat view exposes only the play
 
 ## Live session consistency
 
-The in-person table is a chip ledger. A host records outcomes without entering private cards. Keep `sessions`, `memberships`, `seats`, `hands` and append-only `ledger_events` in PostgreSQL with migrations. Use integer chip transfers between a buy-in account, seats, pots and cash-out accounts. Corrections reference original events. Reconcile chips in play plus chips cashed out against chips issued. Keep any monetary denomination separate.
+The in-person table is a chip ledger. A host records outcomes without entering private cards. PostgreSQL stores `sessions`, `memberships` and append-only `ledger_events`. Each session contains a bounded snapshot of up to nine seats. Award events represent completed hands. Integer transfers move chips among seats, the pot and cash-out totals. Corrections reference original events. Chips in play plus chips cashed out must equal chips issued. Keep any monetary denomination separate.
 
-For each command, validate role and session membership, lock the session row, check an idempotency key and expected revision, then write events and advance the revision in one transaction. Publish updates after commit. Reconnect by fetching a snapshot and applying later revisions in order. A join code grants a request to join, never host privileges. Rate-limit code attempts.
+For each host command, check membership, lock the session row, validate the host role, check an idempotency key and expected revision, then write the event and advance the revision in one transaction. The client polls for fresh role-specific snapshots every two seconds while visible. On reconnect, a full snapshot replaces the stale state. This keeps recovery independent of an in-memory connection registry. A rate-limited join code grants a pending request only. See the [live session guide](live.md) for limits and deployment assumptions.
 
 ## Strategy boundary
 
