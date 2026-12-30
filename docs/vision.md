@@ -1,5 +1,7 @@
 # Photo-assisted completed-hand entry
 
+On your phone, open the [local Wi-Fi address](live.md#connect-phones) in Safari or Chrome. Choose **Hand analysis → Enter a hand → Read cards from photo → Take photo**. Aim the rear camera straight down at the cards and accept the shot. Tap **Retake photo** to try again. Some browsers show a menu first. Choose the camera option. The phone processes the shot directly.
+
 Open **Hand analysis → Enter a hand → Read cards from photo**. Use **Try sample photo** for a two-card example. Its ground truth, left to right, is J♥ and 7♣. Review each numbered label, correct it if needed, select the destination seat and confirm. The same workflow accepts three to five board cards in deal order. Add missing cards, remove false detections or move cards earlier before confirming. Closing the dialog discards the draft.
 
 For a phone photo, arrange upright, separated white cards in one row on a dark surface. The browser decodes JPEG, PNG or WebP locally. It scales the longest edge to at most 1,200 pixels, finds bright connected regions, estimates each face's orientation and compares normalized corner glyphs against rank and suit templates. Only confirmed card codes enter the hand form. Saving the completed review uses the existing review API. The importer stores no raw images.

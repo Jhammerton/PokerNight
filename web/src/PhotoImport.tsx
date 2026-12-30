@@ -56,6 +56,7 @@ function PhotoDialog({
   close,
 }: Omit<Props, "disabled"> & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null),
+    camera = useRef<HTMLInputElement>(null),
     preview = useRef<HTMLCanvasElement>(null),
     request = useRef(0),
     serial = useRef(0);
@@ -70,6 +71,11 @@ function PhotoDialog({
       request.current++;
     };
   }, []);
+  function readSelection(input: HTMLInputElement) {
+    const photo = input.files?.[0];
+    input.value = "";
+    if (photo) read(photo);
+  }
   async function read(source: Blob | Promise<Blob>) {
     const token = ++request.current;
     setBusy(true);
@@ -80,7 +86,13 @@ function PhotoDialog({
     try {
       const blob = await source;
       if (
-        !["image/jpeg", "image/png", "image/webp"].includes(blob.type) ||
+        ![
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif",
+        ].includes(blob.type) ||
         blob.size > 12 * 1024 * 1024
       )
         throw Error("Choose a JPEG, PNG or WebP image up to 12 MB.");
@@ -180,17 +192,30 @@ function PhotoDialog({
         Use one row of upright, separated cards on a darker surface. The photo
         stays on this device.
       </p>
+      <input
+        hidden
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        aria-label="Rear camera"
+        onChange={(event) => readSelection(event.currentTarget)}
+      />
+      <button
+        type="button"
+        className="primary"
+        onClick={() => camera.current?.click()}
+      >
+        <Camera />
+        {loaded ? "Retake photo" : "Take photo"}
+      </button>
       <label>
         Choose photo
         <input
           aria-label="Choose card photo"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) read(f);
-            e.target.value = "";
-          }}
+          onChange={(event) => readSelection(event.currentTarget)}
         />
       </label>
       <button
