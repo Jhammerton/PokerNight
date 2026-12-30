@@ -1,0 +1,1062 @@
+{
+  "settings": {
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "checkpoints": [
+      0,
+      2048,
+      4096,
+      8192
+    ],
+    "deals": 384,
+    "kuhn_steps": [
+      1,
+      10,
+      100,
+      1000,
+      10000
+    ]
+  },
+  "table": {
+    "stacks": [
+      40,
+      40
+    ],
+    "button": 0,
+    "small_blind": 1,
+    "big_blind": 2
+  },
+  "workers": 2,
+  "provenance": {
+    "base_commit": "c3efbf3dd6241a0ed053b652a9dd3440a42cd025",
+    "source_sha256": "45943d7d800a800589068f4dbb48dd667658a055b04db4b4e0e3810359e378da",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "torch": "2.10.0+cpu"
+  },
+  "elapsed_seconds": 47.516506999963894,
+  "kuhn_value": -0.05555555555555555,
+  "kuhn": [
+    {
+      "iterations": 1,
+      "value": 0.125,
+      "exploitability": 0.45833333333333337,
+      "average": {
+        "J/": 0.5,
+        "J/p": 0.5,
+        "J/b": 0.5,
+        "J/pb": 0.5,
+        "Q/": 0.5,
+        "Q/p": 0.5,
+        "Q/b": 0.5,
+        "Q/pb": 0.5,
+        "K/": 0.5,
+        "K/p": 0.5,
+        "K/b": 0.5,
+        "K/pb": 0.5
+      }
+    },
+    {
+      "iterations": 10,
+      "value": -0.03519276118701561,
+      "exploitability": 0.09620850020140503,
+      "average": {
+        "J/": 0.1875,
+        "J/p": 0.3,
+        "J/b": 0.05,
+        "J/pb": 0.03076923076923077,
+        "Q/": 0.3333333333333333,
+        "Q/p": 0.37727272727272726,
+        "Q/b": 0.8920020024168605,
+        "Q/pb": 0.9625,
+        "K/": 0.6815419435334564,
+        "K/p": 0.95,
+        "K/b": 0.95,
+        "K/pb": 0.9214967262019121
+      }
+    },
+    {
+      "iterations": 100,
+      "value": -0.05598721160991632,
+      "exploitability": 0.025674735846947995,
+      "average": {
+        "J/": 0.1942226594813968,
+        "J/p": 0.30649773881728537,
+        "J/b": 0.005,
+        "J/pb": 0.003102594071944223,
+        "Q/": 0.03458333333333333,
+        "Q/p": 0.03772727272727273,
+        "Q/b": 0.43627368018722884,
+        "Q/pb": 0.6269404988952866,
+        "K/": 0.5509688313272335,
+        "K/p": 0.995,
+        "K/b": 0.995,
+        "K/pb": 0.9944324577570207
+      }
+    },
+    {
+      "iterations": 1000,
+      "value": -0.05555721950490657,
+      "exploitability": 0.00726910640856419,
+      "average": {
+        "J/": 0.20100867105688647,
+        "J/p": 0.327688833860166,
+        "J/b": 0.0005,
+        "J/pb": 0.00031289450954454515,
+        "Q/": 0.003458333333333333,
+        "Q/p": 0.0037727272727272726,
+        "Q/b": 0.3687903071365837,
+        "Q/pb": 0.5680283375978779,
+        "K/": 0.5984729442242726,
+        "K/p": 0.9995,
+        "K/b": 0.9995,
+        "K/pb": 0.9993773769503104
+      }
+    },
+    {
+      "iterations": 10000,
+      "value": -0.05554639582927173,
+      "exploitability": 0.002317786314974646,
+      "average": {
+        "J/": 0.20775469285349515,
+        "J/p": 0.33454472753179665,
+        "J/b": 5e-05,
+        "J/pb": 3.155588272279525e-05,
+        "Q/": 0.00034583333333333325,
+        "Q/p": 0.00037727272727272723,
+        "Q/b": 0.3392846303672545,
+        "Q/pb": 0.5507871749864933,
+        "K/": 0.6125928355814898,
+        "K/p": 0.99995,
+        "K/b": 0.99995,
+        "K/pb": 0.9999354684107674
+      }
+    }
+  ],
+  "trials": [
+    {
+      "variant": "full",
+      "seed": 101,
+      "cpu_seconds": 11.671875,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "3688c228f92cb529ab9365bb9af8399be949c16eccba9cffb4438637fda5879f",
+          "train_seconds_since_previous": 0.0022495000157505274,
+          "evaluation_seconds": 2.067009099991992,
+          "opponents": {
+            "random": {
+              "bb100": 89.2578125,
+              "first_fold": 0.2115085536547434,
+              "first_shove": 0.28615863141524106
+            },
+            "check_call": {
+              "bb100": -40.559895833333336,
+              "first_fold": 0.12109375,
+              "first_shove": 0.2552083333333333
+            },
+            "rule_based": {
+              "bb100": -11.848958333333334,
+              "first_fold": 0.16170212765957448,
+              "first_shove": 0.251063829787234
+            },
+            "min_bet": {
+              "bb100": -96.484375,
+              "first_fold": 0.22916666666666666,
+              "first_shove": 0.23307291666666666
+            },
+            "pressure": {
+              "bb100": -71.484375,
+              "first_fold": 0.40625,
+              "first_shove": 0.11979166666666667
+            }
+          },
+          "mean_bb100": -26.223958333333332
+        },
+        {
+          "hands": 2048,
+          "sha256": "f08c1814c407a002bf2bbe0ee6f90743f0fccc70c5df419485218e951b50e8ac",
+          "train_seconds_since_previous": 1.3023816000204533,
+          "evaluation_seconds": 1.7653877000557259,
+          "opponents": {
+            "random": {
+              "bb100": 158.3984375,
+              "first_fold": 0.08864696734059098,
+              "first_shove": 0.6516329704510109
+            },
+            "check_call": {
+              "bb100": 6.8359375,
+              "first_fold": 0.040364583333333336,
+              "first_shove": 0.6002604166666666
+            },
+            "rule_based": {
+              "bb100": 17.838541666666668,
+              "first_fold": 0.059574468085106386,
+              "first_shove": 0.6425531914893617
+            },
+            "min_bet": {
+              "bb100": -63.020833333333336,
+              "first_fold": 0.09505208333333333,
+              "first_shove": 0.59375
+            },
+            "pressure": {
+              "bb100": -87.95572916666667,
+              "first_fold": 0.3841145833333333,
+              "first_shove": 0.3151041666666667
+            }
+          },
+          "mean_bb100": 6.419270833333331
+        },
+        {
+          "hands": 4096,
+          "sha256": "b904fb2c162c3d1202b498203d3b0ac5401bfb2ce33ebf0cb406d4a769dcd946",
+          "train_seconds_since_previous": 1.2600629000226036,
+          "evaluation_seconds": 1.5627233000705019,
+          "opponents": {
+            "random": {
+              "bb100": 97.98177083333333,
+              "first_fold": 0.015552099533437015,
+              "first_shove": 0.8662519440124417
+            },
+            "check_call": {
+              "bb100": 2.4088541666666665,
+              "first_fold": 0.00390625,
+              "first_shove": 0.8606770833333334
+            },
+            "rule_based": {
+              "bb100": 5.598958333333333,
+              "first_fold": 0.01276595744680851,
+              "first_shove": 0.8829787234042553
+            },
+            "min_bet": {
+              "bb100": -7.096354166666667,
+              "first_fold": 0.01953125,
+              "first_shove": 0.8424479166666666
+            },
+            "pressure": {
+              "bb100": -58.723958333333336,
+              "first_fold": 0.2747395833333333,
+              "first_shove": 0.4283854166666667
+            }
+          },
+          "mean_bb100": 8.033854166666666
+        },
+        {
+          "hands": 8192,
+          "sha256": "d91de8e76f5313b4d38248e3ba00e21e5291ec4b720ac6ae732982ee31c4c983",
+          "train_seconds_since_previous": 2.36546870006714,
+          "evaluation_seconds": 1.4864632999524474,
+          "opponents": {
+            "random": {
+              "bb100": 87.82552083333333,
+              "first_fold": 0.0015552099533437014,
+              "first_shove": 0.973561430793157
+            },
+            "check_call": {
+              "bb100": 0.0,
+              "first_fold": 0.0,
+              "first_shove": 0.9817708333333334
+            },
+            "rule_based": {
+              "bb100": -1.171875,
+              "first_fold": 0.0,
+              "first_shove": 0.9829787234042553
+            },
+            "min_bet": {
+              "bb100": -5.46875,
+              "first_fold": 0.0026041666666666665,
+              "first_shove": 0.9752604166666666
+            },
+            "pressure": {
+              "bb100": -38.997395833333336,
+              "first_fold": 0.12760416666666666,
+              "first_shove": 0.4830729166666667
+            }
+          },
+          "mean_bb100": 8.437499999999998
+        }
+      ]
+    },
+    {
+      "variant": "shove_only",
+      "seed": 101,
+      "cpu_seconds": 10.078125,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "5067161c67d0479b24a8d9fae41294cb24d35bac69301a2cce1d59df5e2916e1",
+          "train_seconds_since_previous": 0.002187300007790327,
+          "evaluation_seconds": 1.6801363999256864,
+          "opponents": {
+            "random": {
+              "bb100": 99.0234375,
+              "first_fold": 0.29704510108864696,
+              "first_shove": 0.416796267496112
+            },
+            "check_call": {
+              "bb100": -27.734375,
+              "first_fold": 0.19010416666666666,
+              "first_shove": 0.4505208333333333
+            },
+            "rule_based": {
+              "bb100": -12.890625,
+              "first_fold": 0.28297872340425534,
+              "first_shove": 0.4319148936170213
+            },
+            "min_bet": {
+              "bb100": -25.716145833333332,
+              "first_fold": 0.3541666666666667,
+              "first_shove": 0.35546875
+            },
+            "pressure": {
+              "bb100": -59.895833333333336,
+              "first_fold": 0.4713541666666667,
+              "first_shove": 0.18880208333333334
+            }
+          },
+          "mean_bb100": -5.442708333333334
+        },
+        {
+          "hands": 2048,
+          "sha256": "8fe34ae83de26be7fe9157015ed8c994e2b4050ce9ba1d7af7fbeaae8b07cf0d",
+          "train_seconds_since_previous": 1.082072400022298,
+          "evaluation_seconds": 1.3880344000644982,
+          "opponents": {
+            "random": {
+              "bb100": 39.192708333333336,
+              "first_fold": 0.4758942457231726,
+              "first_shove": 0.40746500777604977
+            },
+            "check_call": {
+              "bb100": -38.411458333333336,
+              "first_fold": 0.3020833333333333,
+              "first_shove": 0.48046875
+            },
+            "rule_based": {
+              "bb100": 1.4973958333333333,
+              "first_fold": 0.474468085106383,
+              "first_shove": 0.39148936170212767
+            },
+            "min_bet": {
+              "bb100": 14.453125,
+              "first_fold": 0.5690104166666666,
+              "first_shove": 0.3098958333333333
+            },
+            "pressure": {
+              "bb100": -53.645833333333336,
+              "first_fold": 0.6484375,
+              "first_shove": 0.1640625
+            }
+          },
+          "mean_bb100": -7.3828125
+        },
+        {
+          "hands": 4096,
+          "sha256": "07baaa2214d063e09cd81552f0769664345062a15941c4713f2618436a1b2ab7",
+          "train_seconds_since_previous": 0.9238739999709651,
+          "evaluation_seconds": 1.5000914999982342,
+          "opponents": {
+            "random": {
+              "bb100": 58.0078125,
+              "first_fold": 0.16485225505443235,
+              "first_shove": 0.7589424572317263
+            },
+            "check_call": {
+              "bb100": 5.794270833333333,
+              "first_fold": 0.09244791666666667,
+              "first_shove": 0.796875
+            },
+            "rule_based": {
+              "bb100": 5.989583333333333,
+              "first_fold": 0.13617021276595745,
+              "first_shove": 0.8021276595744681
+            },
+            "min_bet": {
+              "bb100": -30.208333333333332,
+              "first_fold": 0.20442708333333334,
+              "first_shove": 0.7174479166666666
+            },
+            "pressure": {
+              "bb100": -59.765625,
+              "first_fold": 0.4270833333333333,
+              "first_shove": 0.3893229166666667
+            }
+          },
+          "mean_bb100": -4.036458333333333
+        },
+        {
+          "hands": 8192,
+          "sha256": "2d54e33d80d2ba9eaffdfafc6721cdfc5e9ca368b189126946ff6f03972dac06",
+          "train_seconds_since_previous": 2.2150274000596255,
+          "evaluation_seconds": 1.4451192000415176,
+          "opponents": {
+            "random": {
+              "bb100": 90.0390625,
+              "first_fold": 0.038880248833592534,
+              "first_shove": 0.9097978227060654
+            },
+            "check_call": {
+              "bb100": -5.859375,
+              "first_fold": 0.013020833333333334,
+              "first_shove": 0.921875
+            },
+            "rule_based": {
+              "bb100": -2.1484375,
+              "first_fold": 0.027659574468085105,
+              "first_shove": 0.9361702127659575
+            },
+            "min_bet": {
+              "bb100": -34.375,
+              "first_fold": 0.037760416666666664,
+              "first_shove": 0.8984375
+            },
+            "pressure": {
+              "bb100": -27.473958333333332,
+              "first_fold": 0.15104166666666666,
+              "first_shove": 0.4609375
+            }
+          },
+          "mean_bb100": 4.036458333333334
+        }
+      ]
+    },
+    {
+      "variant": "full",
+      "seed": 202,
+      "cpu_seconds": 16.0625,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "7d68aa1f429eba268a886e3d71565344e5dcb55429867801d8d452f96fdbfc9c",
+          "train_seconds_since_previous": 0.0017367999535053968,
+          "evaluation_seconds": 2.0512030000099912,
+          "opponents": {
+            "random": {
+              "bb100": 82.48697916666667,
+              "first_fold": 0.19906687402799378,
+              "first_shove": 0.24416796267496113
+            },
+            "check_call": {
+              "bb100": -50.325520833333336,
+              "first_fold": 0.11067708333333333,
+              "first_shove": 0.2265625
+            },
+            "rule_based": {
+              "bb100": 0.8463541666666666,
+              "first_fold": 0.14680851063829786,
+              "first_shove": 0.1829787234042553
+            },
+            "min_bet": {
+              "bb100": -128.3203125,
+              "first_fold": 0.21614583333333334,
+              "first_shove": 0.19140625
+            },
+            "pressure": {
+              "bb100": -72.39583333333333,
+              "first_fold": 0.390625,
+              "first_shove": 0.09244791666666667
+            }
+          },
+          "mean_bb100": -33.541666666666664
+        },
+        {
+          "hands": 2048,
+          "sha256": "445265db3f5bff6d35078a639dbcbd2d4d0cff0f0adbfdbb87aefb0de52ad592",
+          "train_seconds_since_previous": 1.6842010000254959,
+          "evaluation_seconds": 2.620348699972965,
+          "opponents": {
+            "random": {
+              "bb100": 245.3125,
+              "first_fold": 0.038880248833592534,
+              "first_shove": 0.26594090202177295
+            },
+            "check_call": {
+              "bb100": -57.03125,
+              "first_fold": 0.015625,
+              "first_shove": 0.234375
+            },
+            "rule_based": {
+              "bb100": -30.143229166666668,
+              "first_fold": 0.02553191489361702,
+              "first_shove": 0.2127659574468085
+            },
+            "min_bet": {
+              "bb100": -37.109375,
+              "first_fold": 0.037760416666666664,
+              "first_shove": 0.21744791666666666
+            },
+            "pressure": {
+              "bb100": 2.2786458333333335,
+              "first_fold": 0.06770833333333333,
+              "first_shove": 0.11067708333333333
+            }
+          },
+          "mean_bb100": 24.661458333333336
+        },
+        {
+          "hands": 4096,
+          "sha256": "9b2c9f0467dc89e29d723621fb0ffb2b4a87331c0ec4f8e02e4a21cbfef1468f",
+          "train_seconds_since_previous": 2.0945962000405416,
+          "evaluation_seconds": 1.8929649000056088,
+          "opponents": {
+            "random": {
+              "bb100": 259.765625,
+              "first_fold": 0.012441679626749611,
+              "first_shove": 0.49922239502332816
+            },
+            "check_call": {
+              "bb100": -9.375,
+              "first_fold": 0.0026041666666666665,
+              "first_shove": 0.4348958333333333
+            },
+            "rule_based": {
+              "bb100": 6.25,
+              "first_fold": 0.010638297872340425,
+              "first_shove": 0.502127659574468
+            },
+            "min_bet": {
+              "bb100": -14.778645833333334,
+              "first_fold": 0.015625,
+              "first_shove": 0.44921875
+            },
+            "pressure": {
+              "bb100": 6.8359375,
+              "first_fold": 0.053385416666666664,
+              "first_shove": 0.24479166666666666
+            }
+          },
+          "mean_bb100": 49.73958333333333
+        },
+        {
+          "hands": 8192,
+          "sha256": "001e72c8e0b08ab6610ca45db0bd2092db0a51da78d4f77f0874d98155610e63",
+          "train_seconds_since_previous": 3.648307399940677,
+          "evaluation_seconds": 2.1820234999759123,
+          "opponents": {
+            "random": {
+              "bb100": 125.52083333333333,
+              "first_fold": 0.003110419906687403,
+              "first_shove": 0.7900466562986003
+            },
+            "check_call": {
+              "bb100": 2.0833333333333335,
+              "first_fold": 0.0,
+              "first_shove": 0.73046875
+            },
+            "rule_based": {
+              "bb100": 5.533854166666667,
+              "first_fold": 0.002127659574468085,
+              "first_shove": 0.7936170212765957
+            },
+            "min_bet": {
+              "bb100": -8.333333333333334,
+              "first_fold": 0.006510416666666667,
+              "first_shove": 0.7421875
+            },
+            "pressure": {
+              "bb100": -5.729166666666667,
+              "first_fold": 0.0234375,
+              "first_shove": 0.390625
+            }
+          },
+          "mean_bb100": 23.815104166666664
+        }
+      ]
+    },
+    {
+      "variant": "shove_only",
+      "seed": 202,
+      "cpu_seconds": 13.21875,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "59cc26eb364714625a78f40afbf3a7b3f22a4754492fb7d12332fb8aafb77cc1",
+          "train_seconds_since_previous": 0.001741599990054965,
+          "evaluation_seconds": 1.7416603999445215,
+          "opponents": {
+            "random": {
+              "bb100": 90.4296875,
+              "first_fold": 0.2986003110419907,
+              "first_shove": 0.3608087091757387
+            },
+            "check_call": {
+              "bb100": -32.486979166666664,
+              "first_fold": 0.18880208333333334,
+              "first_shove": 0.3880208333333333
+            },
+            "rule_based": {
+              "bb100": -12.825520833333334,
+              "first_fold": 0.27872340425531916,
+              "first_shove": 0.3595744680851064
+            },
+            "min_bet": {
+              "bb100": -33.463541666666664,
+              "first_fold": 0.3489583333333333,
+              "first_shove": 0.30859375
+            },
+            "pressure": {
+              "bb100": -57.096354166666664,
+              "first_fold": 0.45703125,
+              "first_shove": 0.15755208333333334
+            }
+          },
+          "mean_bb100": -9.088541666666666
+        },
+        {
+          "hands": 2048,
+          "sha256": "ef0eb186633eb934cd03a38f49f28b379d403e8c081ddaa96e16b5b7f12067f0",
+          "train_seconds_since_previous": 1.3594026999780908,
+          "evaluation_seconds": 2.005477500031702,
+          "opponents": {
+            "random": {
+              "bb100": 88.15104166666667,
+              "first_fold": 0.16796267496111975,
+              "first_shove": 0.40279937791601866
+            },
+            "check_call": {
+              "bb100": -52.1484375,
+              "first_fold": 0.10286458333333333,
+              "first_shove": 0.4088541666666667
+            },
+            "rule_based": {
+              "bb100": -22.916666666666668,
+              "first_fold": 0.14042553191489363,
+              "first_shove": 0.41702127659574467
+            },
+            "min_bet": {
+              "bb100": -37.369791666666664,
+              "first_fold": 0.2109375,
+              "first_shove": 0.3684895833333333
+            },
+            "pressure": {
+              "bb100": -41.276041666666664,
+              "first_fold": 0.2682291666666667,
+              "first_shove": 0.18880208333333334
+            }
+          },
+          "mean_bb100": -13.111979166666666
+        },
+        {
+          "hands": 4096,
+          "sha256": "1a9e601afc7b77da488bb231d44a364295caf127ce53ac4b7e88af05ffbb4b43",
+          "train_seconds_since_previous": 1.5963817000156268,
+          "evaluation_seconds": 1.7589681999525055,
+          "opponents": {
+            "random": {
+              "bb100": 116.40625,
+              "first_fold": 0.17884914463452567,
+              "first_shove": 0.45412130637636083
+            },
+            "check_call": {
+              "bb100": -22.8515625,
+              "first_fold": 0.11848958333333333,
+              "first_shove": 0.4869791666666667
+            },
+            "rule_based": {
+              "bb100": -21.744791666666668,
+              "first_fold": 0.1595744680851064,
+              "first_shove": 0.4957446808510638
+            },
+            "min_bet": {
+              "bb100": -1.5625,
+              "first_fold": 0.23307291666666666,
+              "first_shove": 0.4231770833333333
+            },
+            "pressure": {
+              "bb100": -34.505208333333336,
+              "first_fold": 0.2760416666666667,
+              "first_shove": 0.23046875
+            }
+          },
+          "mean_bb100": 7.1484375
+        },
+        {
+          "hands": 8192,
+          "sha256": "b1430d57405dedc56f3d9feaf3a45c30d78b333fea74a05ed3d64db7e22ed1e9",
+          "train_seconds_since_previous": 2.5728524000151083,
+          "evaluation_seconds": 2.270944399992004,
+          "opponents": {
+            "random": {
+              "bb100": 83.13802083333333,
+              "first_fold": 0.06998444790046657,
+              "first_shove": 0.8180404354587869
+            },
+            "check_call": {
+              "bb100": -6.4453125,
+              "first_fold": 0.02734375,
+              "first_shove": 0.8502604166666666
+            },
+            "rule_based": {
+              "bb100": -4.752604166666667,
+              "first_fold": 0.04468085106382979,
+              "first_shove": 0.8553191489361702
+            },
+            "min_bet": {
+              "bb100": -36.653645833333336,
+              "first_fold": 0.08463541666666667,
+              "first_shove": 0.8059895833333334
+            },
+            "pressure": {
+              "bb100": -19.921875,
+              "first_fold": 0.22916666666666666,
+              "first_shove": 0.41015625
+            }
+          },
+          "mean_bb100": 3.072916666666665
+        }
+      ]
+    },
+    {
+      "variant": "full",
+      "seed": 303,
+      "cpu_seconds": 17.140625,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "9fd5834f9f434ae41870a10519ec9ddfc90ebdcacf2c17bc69230fb8b24e1243",
+          "train_seconds_since_previous": 0.002778399968519807,
+          "evaluation_seconds": 2.6627464999910444,
+          "opponents": {
+            "random": {
+              "bb100": 81.25,
+              "first_fold": 0.2099533437013997,
+              "first_shove": 0.26127527216174184
+            },
+            "check_call": {
+              "bb100": -34.895833333333336,
+              "first_fold": 0.1171875,
+              "first_shove": 0.234375
+            },
+            "rule_based": {
+              "bb100": -5.989583333333333,
+              "first_fold": 0.1574468085106383,
+              "first_shove": 0.2
+            },
+            "min_bet": {
+              "bb100": -102.1484375,
+              "first_fold": 0.21744791666666666,
+              "first_shove": 0.20442708333333334
+            },
+            "pressure": {
+              "bb100": -72.65625,
+              "first_fold": 0.421875,
+              "first_shove": 0.10026041666666667
+            }
+          },
+          "mean_bb100": -26.888020833333332
+        },
+        {
+          "hands": 2048,
+          "sha256": "f55f3a4cf916ff7dd3025c53edb766f6f035430a648e7149b689b09aaebe94ec",
+          "train_seconds_since_previous": 2.1773863000562415,
+          "evaluation_seconds": 2.9986133999191225,
+          "opponents": {
+            "random": {
+              "bb100": 294.4661458333333,
+              "first_fold": 0.03110419906687403,
+              "first_shove": 0.29082426127527217
+            },
+            "check_call": {
+              "bb100": -41.276041666666664,
+              "first_fold": 0.0078125,
+              "first_shove": 0.23828125
+            },
+            "rule_based": {
+              "bb100": -20.247395833333332,
+              "first_fold": 0.01702127659574468,
+              "first_shove": 0.24468085106382978
+            },
+            "min_bet": {
+              "bb100": -18.5546875,
+              "first_fold": 0.028645833333333332,
+              "first_shove": 0.24348958333333334
+            },
+            "pressure": {
+              "bb100": -4.752604166666667,
+              "first_fold": 0.06901041666666667,
+              "first_shove": 0.12239583333333333
+            }
+          },
+          "mean_bb100": 41.92708333333333
+        },
+        {
+          "hands": 4096,
+          "sha256": "82f84647fb2109a85389d2648d2990fa85d8f08886e6c56845ee67c514618cbf",
+          "train_seconds_since_previous": 2.2169141999911517,
+          "evaluation_seconds": 2.196987699950114,
+          "opponents": {
+            "random": {
+              "bb100": 197.13541666666666,
+              "first_fold": 0.003110419906687403,
+              "first_shove": 0.6329704510108864
+            },
+            "check_call": {
+              "bb100": -1.4973958333333333,
+              "first_fold": 0.0013020833333333333,
+              "first_shove": 0.5794270833333334
+            },
+            "rule_based": {
+              "bb100": -11.002604166666666,
+              "first_fold": 0.002127659574468085,
+              "first_shove": 0.6276595744680851
+            },
+            "min_bet": {
+              "bb100": -14.192708333333334,
+              "first_fold": 0.010416666666666666,
+              "first_shove": 0.59765625
+            },
+            "pressure": {
+              "bb100": -5.338541666666667,
+              "first_fold": 0.018229166666666668,
+              "first_shove": 0.30078125
+            }
+          },
+          "mean_bb100": 33.02083333333333
+        },
+        {
+          "hands": 8192,
+          "sha256": "b627d3a462d087b5c0016cc689b4d3e18c43865f9407a41a761c8d1cc7d83ddb",
+          "train_seconds_since_previous": 3.4763094999361783,
+          "evaluation_seconds": 1.7537958000320941,
+          "opponents": {
+            "random": {
+              "bb100": 111.65364583333333,
+              "first_fold": 0.0015552099533437014,
+              "first_shove": 0.8740279937791602
+            },
+            "check_call": {
+              "bb100": 0.0,
+              "first_fold": 0.0,
+              "first_shove": 0.8528645833333334
+            },
+            "rule_based": {
+              "bb100": 3.3854166666666665,
+              "first_fold": 0.0,
+              "first_shove": 0.8851063829787233
+            },
+            "min_bet": {
+              "bb100": -8.203125,
+              "first_fold": 0.00390625,
+              "first_shove": 0.8463541666666666
+            },
+            "pressure": {
+              "bb100": -7.356770833333333,
+              "first_fold": 0.01953125,
+              "first_shove": 0.4244791666666667
+            }
+          },
+          "mean_bb100": 19.895833333333332
+        }
+      ]
+    },
+    {
+      "variant": "shove_only",
+      "seed": 303,
+      "cpu_seconds": 14.703125,
+      "records": [
+        {
+          "hands": 0,
+          "sha256": "f6582c0acb52cd4d4b30afa1cb8b812c7dafaede2892dcac5c2ae0a283bd7115",
+          "train_seconds_since_previous": 0.0025650999741628766,
+          "evaluation_seconds": 1.987128600012511,
+          "opponents": {
+            "random": {
+              "bb100": 93.68489583333333,
+              "first_fold": 0.3265940902021773,
+              "first_shove": 0.40902021772939345
+            },
+            "check_call": {
+              "bb100": -28.190104166666668,
+              "first_fold": 0.20182291666666666,
+              "first_shove": 0.4635416666666667
+            },
+            "rule_based": {
+              "bb100": -22.526041666666668,
+              "first_fold": 0.3148936170212766,
+              "first_shove": 0.42127659574468085
+            },
+            "min_bet": {
+              "bb100": -8.3984375,
+              "first_fold": 0.3880208333333333,
+              "first_shove": 0.3463541666666667
+            },
+            "pressure": {
+              "bb100": -38.346354166666664,
+              "first_fold": 0.51171875,
+              "first_shove": 0.18229166666666666
+            }
+          },
+          "mean_bb100": -0.7552083333333343
+        },
+        {
+          "hands": 2048,
+          "sha256": "42840679469e960f549c71b9b70f3359e81427e4460d2fc2a2bd3f934781fc18",
+          "train_seconds_since_previous": 1.551845100009814,
+          "evaluation_seconds": 2.3597029000520706,
+          "opponents": {
+            "random": {
+              "bb100": 111.45833333333333,
+              "first_fold": 0.16485225505443235,
+              "first_shove": 0.40746500777604977
+            },
+            "check_call": {
+              "bb100": -32.877604166666664,
+              "first_fold": 0.11067708333333333,
+              "first_shove": 0.40625
+            },
+            "rule_based": {
+              "bb100": -22.8515625,
+              "first_fold": 0.14680851063829786,
+              "first_shove": 0.42127659574468085
+            },
+            "min_bet": {
+              "bb100": -14.84375,
+              "first_fold": 0.20963541666666666,
+              "first_shove": 0.3645833333333333
+            },
+            "pressure": {
+              "bb100": -39.583333333333336,
+              "first_fold": 0.23567708333333334,
+              "first_shove": 0.19791666666666666
+            }
+          },
+          "mean_bb100": 0.26041666666666574
+        },
+        {
+          "hands": 4096,
+          "sha256": "b46a62c1810e0bd1690365881a249c9647bc94cd233f68800e8c357ef044212b",
+          "train_seconds_since_previous": 1.682204500073567,
+          "evaluation_seconds": 2.131917900056578,
+          "opponents": {
+            "random": {
+              "bb100": 172.00520833333334,
+              "first_fold": 0.07776049766718507,
+              "first_shove": 0.5474339035769828
+            },
+            "check_call": {
+              "bb100": -14.778645833333334,
+              "first_fold": 0.048177083333333336,
+              "first_shove": 0.5325520833333334
+            },
+            "rule_based": {
+              "bb100": -23.828125,
+              "first_fold": 0.07234042553191489,
+              "first_shove": 0.5851063829787234
+            },
+            "min_bet": {
+              "bb100": -35.546875,
+              "first_fold": 0.10416666666666667,
+              "first_shove": 0.5234375
+            },
+            "pressure": {
+              "bb100": 13.997395833333334,
+              "first_fold": 0.10416666666666667,
+              "first_shove": 0.2786458333333333
+            }
+          },
+          "mean_bb100": 22.369791666666668
+        },
+        {
+          "hands": 8192,
+          "sha256": "73b58b70fb3a1ccf4259f3c079b25959d7fca620775592823dd80f8dae3ceec2",
+          "train_seconds_since_previous": 3.1541456000413746,
+          "evaluation_seconds": 2.164286599960178,
+          "opponents": {
+            "random": {
+              "bb100": 184.50520833333334,
+              "first_fold": 0.049766718506998445,
+              "first_shove": 0.614307931570762
+            },
+            "check_call": {
+              "bb100": -6.315104166666667,
+              "first_fold": 0.024739583333333332,
+              "first_shove": 0.5846354166666666
+            },
+            "rule_based": {
+              "bb100": -24.4140625,
+              "first_fold": 0.04042553191489362,
+              "first_shove": 0.6510638297872341
+            },
+            "min_bet": {
+              "bb100": -32.486979166666664,
+              "first_fold": 0.057291666666666664,
+              "first_shove": 0.5872395833333334
+            },
+            "pressure": {
+              "bb100": 14.453125,
+              "first_fold": 0.07421875,
+              "first_shove": 0.3255208333333333
+            }
+          },
+          "mean_bb100": 27.1484375
+        }
+      ]
+    }
+  ],
+  "curve": [
+    {
+      "hands": 0,
+      "full": {
+        "mean": -28.88454861111111,
+        "sd": 4.046826681303849
+      },
+      "shove_only": {
+        "mean": -5.095486111111112,
+        "sd": 4.177503269276376
+      },
+      "paired_difference": {
+        "mean": -23.7890625,
+        "sd": 2.736885008688023
+      }
+    },
+    {
+      "hands": 2048,
+      "full": {
+        "mean": 24.3359375,
+        "sd": 17.756144288484748
+      },
+      "shove_only": {
+        "mean": -6.744791666666667,
+        "sd": 6.708989903007992
+      },
+      "paired_difference": {
+        "mean": 31.080729166666668,
+        "sd": 15.089831334755585
+      }
+    },
+    {
+      "hands": 4096,
+      "full": {
+        "mean": 30.264756944444443,
+        "sd": 20.98901925119134
+      },
+      "shove_only": {
+        "mean": 8.493923611111112,
+        "sd": 13.254443006856972
+      },
+      "paired_difference": {
+        "mean": 21.77083333333333,
+        "sd": 18.04487854968356
+      }
+    },
+    {
+      "hands": 8192,
+      "full": {
+        "mean": 17.382812499999996,
+        "sd": 7.990878096820557
+      },
+      "shove_only": {
+        "mean": 11.419270833333334,
+        "sd": 13.63037476215104
+      },
+      "paired_difference": {
+        "mean": 5.963541666666665,
+        "sd": 14.062650703281987
+      }
+    }
+  ]
+}
