@@ -1,0 +1,50 @@
+# PokerNight development roadmap
+
+PokerNight has three modes. Training runs simulated games, Poker Night manages an in-person table, and Hand Analysis reviews finished hands. The first release unit is one fully testable hand. A hand is small enough to replay exactly and exercises the rules that every later experiment depends on.
+
+## 1. Establish a rules engine
+
+Build a standalone Python package for 2–9 player no-limit Texas Hold'em. Start with valid cards and best-five ranking, then add dealing, betting and settlement. Use integer chips, an explicit button, configurable blinds and a reproducible deal. Document house rules.
+
+**Exit criteria**
+
+- Reproduce a hand from the starting configuration, ordered deck and action log.
+- Reject illegal moves without mutating the hand. Cover heads-up order, short blinds, incomplete raises, folds, all-ins, side pots, ties and odd chips.
+- Test chip and card invariants over generated hands. Verify the five-card evaluator against all 2,598,960 combinations separately from the fast test suite.
+- Provide a runnable example and continuous integration. Keep runtime dependencies empty.
+
+## 2. Measure equity and build baselines
+
+Build an offline equity calculator for a known hero hand, known board and either known opponents or uniformly sampled legal holdings. Define equity as expected fractional pot share, counting a three-way tie as one third. Sample without replacement. Add weighted ranges later with explicit blocker handling.
+
+- Compute exact small cases by enumeration. Compare Monte Carlo estimates to exact river and turn fixtures. Track sample count, seed, runtime and uncertainty. Test empirical coverage over independent seeds and record absolute error against sample size.
+- Implement random-legal, check/call and documented rule-based players using the same seat observations. Define how bet sizes are sampled.
+- Play duplicate deals with seats rotated, reset stacks per hand and report net big blinds per 100 hands (bb/100), paired differences and confidence intervals resampled by deal group. Retain machine-readable results and raw hand logs.
+
+**Exit criteria** A documented command reproduces a baseline report. Include an accuracy versus runtime plot and tests proving hidden cards cannot affect an agent's observation at a fixed public history.
+
+## 3. Train and evaluate policies
+
+First solve a small imperfect-information game such as Kuhn poker with counterfactual regret minimization (CFR). Compare its average strategy to a known game value and calculate exploitability in that small game. Then create a heads-up Hold'em environment with discrete legal bet sizes, masked actions and terminal chip-delta rewards. Train a PyTorch policy with self-play against a pool of frozen opponents. Start on CPU.
+
+**Exit criteria** Compare checkpoints with every baseline and held-out opponents on disjoint deal seeds. Publish learning curves, uncertainty across training seeds, compute cost, a bet-size ablation and a failure analysis. Distinguish empirical win rates from equilibrium guarantees. Record negative results.
+
+## 4. Deliver Poker Night on phones
+
+Build the first FastAPI, PostgreSQL and React vertical slice. A host opens a table, shares a short join code or QR link and approves seats. Record buy-ins, rebuys, stacks, blind changes, pots, payouts and cash-outs. Derive session statistics and historical results from reconciled events. Use a mobile layout with large controls, visible connection status and clear pending actions.
+
+**Exit criteria** Two phones can join, reconnect and finish a session. Retried writes have one effect, concurrent edits conflict safely, unauthorized users cannot change stacks, and totals reconcile after a correction. Exercise migrations and API tests against PostgreSQL. Verify that live endpoints expose no strategic assistance.
+
+## 5. Deliver completed-hand analysis
+
+Support manual entry and import of completed simulated hands. Validate card uniqueness and action order, flag missing information and step through a street at a time. Let the user compare equity, pot odds and model action distributions with visible assumptions. Separate estimated action values from the realized result. Render confidence intervals and accessible tabular equivalents on mobile.
+
+**Exit criteria** Replay a saved fixture and match engine results. Changing the river cannot change a flop estimate with the same inputs and seed. Live sessions cannot submit hands to review before closure of the relevant hand. Unknown cards remain unknown.
+
+## 6. Explore photo import
+
+Use consented or synthetic photographs for offline, completed-hand entry. Split data by physical deck and capture session. Measure per-card precision/recall, exact full-hand accuracy and calibration under glare and occlusion. Require user confirmation, flag duplicates and provide manual fallback. Avoid retaining raw photos by default.
+
+## Delivery sequence
+
+Milestones 2 and 3 form the research track. Session management can start after milestone 1, independently of training. Review depends on the replay and equity interfaces, and can ship before a learned policy is ready. For each milestone publish the scope, reproducible commands, tests, limitations and one worked example in the repository.
