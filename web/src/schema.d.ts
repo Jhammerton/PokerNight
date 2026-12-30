@@ -381,7 +381,7 @@ export interface components {
              * Opponent
              * @enum {string}
              */
-            opponent: "self_play" | "random" | "rule_based" | "check_call";
+            opponent: "adaptive" | "self_play" | "random" | "rule_based" | "check_call";
             /**
              * Command
              * @enum {string}
@@ -398,7 +398,7 @@ export interface components {
              * Opponent
              * @enum {string}
              */
-            opponent: "self_play" | "random" | "rule_based" | "check_call";
+            opponent: "adaptive" | "self_play" | "random" | "rule_based" | "check_call";
             /** Revision */
             revision: number;
             /** Hands */
@@ -432,6 +432,30 @@ export interface components {
             /** Result */
             result: string | null;
             record: components["schemas"]["History"] | null;
+            profile: components["schemas"]["Profile"] | null;
+        };
+        /** Profile */
+        Profile: {
+            /**
+             * Observed
+             * @default 0
+             */
+            observed: number;
+            /**
+             * Folds
+             * @default 0
+             */
+            folds: number;
+            /**
+             * Raises
+             * @default 0
+             */
+            raises: number;
+            /**
+             * Large
+             * @default 0
+             */
+            large: number;
         };
         /** Requester */
         Requester: {

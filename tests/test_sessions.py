@@ -231,7 +231,9 @@ def test_private_review_requires_verified_closed_session(app):
     assert host.delete(url).status_code == 204 and host.get(path).json() == []
 
 
-@pytest.mark.parametrize("opponent", ["random", "check_call", "self_play", "rule_based"])
+@pytest.mark.parametrize(
+    "opponent", ["random", "check_call", "self_play", "rule_based", "adaptive"]
+)
 def test_practice_is_private_resumable_and_replayable(app, opponent):
     phone = client(app)
     path = "/api/practice"
@@ -244,6 +246,10 @@ def test_practice_is_private_resumable_and_replayable(app, opponent):
     assert phone.post(path, json=opening).json() == state
     end = phone.post(path, json=raise_to).json()
     assert end["hands"] == 1 and sum(end["stacks"]) == 80
+    if opponent == "adaptive":
+        assert end["profile"] == {"observed": 1, "folds": 0, "raises": 1, "large": 1}
+    else:
+        assert end["profile"] is None
     assert end["net"] == end["stacks"][0] - 40
     assert phone.post(path, json=raise_to).status_code == 409
     assert phone.post(path, json=opening).json() == end
