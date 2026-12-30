@@ -1,16 +1,24 @@
 # PokerNight
 
-PokerNight is a Texas Hold'em research and training project. The engine, equity calculator, three baseline players and Kuhn poker solver use Python 3.11+ and the standard library. Neural self-play and plotting use optional PyTorch and Matplotlib packages.
+PokerNight combines an in-person table manager with an offline Texas Hold'em research project. Track a game with friends from a phone, simulate hands locally, or reproduce a self-play experiment.
 
 | Mode | Available now | Planned |
 | --- | --- | --- |
 | AI Training | Rules engine, Monte Carlo and exact equity, baseline opponents, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
-| Poker Night | Design proposal | Phone-based joining, buy-ins, stacks, pots and session history |
+| Poker Night | Host approval, phone joining, buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
 | Hand Analysis | Replay of simulated hands with a known deck | Completed-hand entry, decision review, charts and photo import |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
 [Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
+
+## Host a poker night
+
+The [live session guide](docs/live.md) covers setup, sharing a table with phones and recovering from a connection drop. The React client and FastAPI service share one origin. PostgreSQL records each edit and checks that all chips balance.
+
+![PokerNight host dashboard during a three-player session](docs/screenshots/table.png)
+
+The offline engine, equity calculator, three baseline players and Kuhn solver use Python 3.11+ and the standard library. Neural self-play and plotting use optional PyTorch and Matplotlib packages.
 
 ## Research snapshot
 

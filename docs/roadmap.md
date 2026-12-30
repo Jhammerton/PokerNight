@@ -33,13 +33,15 @@ First solve a small imperfect-information game such as Kuhn poker with counterfa
 
 **Exit criteria** Compare checkpoints with every baseline and held-out opponents on disjoint deal seeds. Publish learning curves, uncertainty across training seeds, compute cost, a bet-size ablation and a failure analysis. Distinguish empirical win rates from equilibrium guarantees. Record negative results.
 
-## 4. Deliver Poker Night on phones (next)
+## 4. Deliver Poker Night on phones (complete)
+
+[Setup, controls and verification](live.md)
 
 Build the first FastAPI, PostgreSQL and React vertical slice. A host opens a table, shares a short join code or QR link and approves seats. Record buy-ins, rebuys, stacks, blind changes, pots, payouts and cash-outs. Derive session statistics and historical results from reconciled events. Use a mobile layout with large controls, visible connection status and clear pending actions.
 
 **Exit criteria** Two phones can join, reconnect and finish a session. Retried writes have one effect, concurrent edits conflict safely, unauthorized users cannot change stacks, and totals reconcile after a correction. Exercise migrations and API tests against PostgreSQL. Verify that live endpoints expose no strategic assistance.
 
-## 5. Deliver completed-hand analysis
+## 5. Deliver completed-hand analysis (next)
 
 Support manual entry and import of completed simulated hands. Validate card uniqueness and action order, flag missing information and step through a street at a time. Let the user compare equity, pot odds and model action distributions with visible assumptions. Separate estimated action values from the realized result. Render confidence intervals and accessible tabular equivalents on mobile.
 
