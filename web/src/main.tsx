@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ChartNoAxesCombined,
+  ChartColumn,
   Check,
   ChevronRight,
   Clock,
@@ -28,6 +29,7 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
+import { Analytics } from "./Analytics";
 import { Practice } from "./Practice";
 import { Reviews } from "./Reviews";
 import { Form, type Modal } from "./Forms";
@@ -98,6 +100,16 @@ function Lobby({
         <div className="grow">
           <b>Play against AI</b>
           <small>Heads-up practice and decision review</small>
+        </div>
+        <ArrowRight />
+      </a>
+      <a className="panel sessionLink reviewLink" href="#analytics">
+        <div className="tile">
+          <ChartColumn />
+        </div>
+        <div className="grow">
+          <b>Player analytics</b>
+          <small>Track practice results and finished poker nights.</small>
         </div>
         <ArrowRight />
       </a>
@@ -441,7 +453,10 @@ function Live({
 function App() {
   const [page, setPage] = useState(location.hash.slice(1));
   const reviewing =
-    page === "practice" || page === "review" || page.startsWith("review/");
+    page === "analytics" ||
+    page === "practice" ||
+    page === "review" ||
+    page.startsWith("review/");
   const [tables, setTables] = useState<Info[]>([]);
   const [table, setTable] = useState<Table>();
   const [modal, setModal] = useState<{ kind: Modal; table?: Table }>();
@@ -595,7 +610,9 @@ function App() {
             Unable to sync. Changes are paused until you reconnect.
           </p>
         )}
-        {page === "practice" ? (
+        {page === "analytics" ? (
+          online && <Analytics />
+        ) : page === "practice" ? (
           online && <Practice />
         ) : reviewing ? (
           online && <Reviews key={page} page={page} />

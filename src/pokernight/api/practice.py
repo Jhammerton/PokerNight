@@ -25,6 +25,7 @@ from pokernight.review.policy import probabilities
 from pokernight.training.adaptive import Profile, adaptive
 from pokernight.training.agents import BASELINES
 
+from .analytics import record_result
 from .store import connect
 
 Opponent = Literal["adaptive", "self_play", "random", "rule_based", "check_call"]
@@ -175,6 +176,7 @@ def practice_routes(url, identity):
                 row["net"] += gain
                 row["hands"] += 1
                 row["wins"] += int(gain > 0)
+                record_result(db, row, hand)
             row["revision"] += 1
             row["profile"] = asdict(profile)
             db.execute(

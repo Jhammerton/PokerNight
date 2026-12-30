@@ -8,7 +8,7 @@ import "./practice.css";
 type Models = components["schemas"];
 type Command = Models["PracticeCommand"];
 type Opponent = Command["opponent"];
-const opponents = {
+export const opponents = {
   adaptive: "Adaptive AI",
   self_play: "Self-play AI",
   rule_based: "Rule-based",
@@ -233,6 +233,9 @@ export function Practice() {
               </small>
             </div>
           </div>
+          <a className="invite" href="#analytics">
+            View analytics <ArrowRight />
+          </a>
           <details className="panel">
             <summary>Action history · {hand.events.length}</summary>
             <p>
