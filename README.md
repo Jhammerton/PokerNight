@@ -1,10 +1,10 @@
 # PokerNight
 
-PokerNight is a Texas Hold'em research and training project. The Python engine, equity calculator and three baseline players run locally with Python 3.11+ and the standard library. Plotting the experiment results uses an optional Matplotlib environment.
+PokerNight is a Texas Hold'em research and training project. The engine, equity calculator, three baseline players and Kuhn poker solver use Python 3.11+ and the standard library. Neural self-play and plotting use optional PyTorch and Matplotlib packages.
 
 | Mode | Available now | Planned |
 | --- | --- | --- |
-| AI Training | Rules engine, Monte Carlo and exact equity, three baseline opponents, paired experiments | Game theory and PyTorch self-play |
+| AI Training | Rules engine, Monte Carlo and exact equity, baseline opponents, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
 | Poker Night | Design proposal | Phone-based joining, buy-ins, stacks, pots and session history |
 | Hand Analysis | Replay of simulated hands with a known deck | Completed-hand entry, decision review, charts and photo import |
 
@@ -13,6 +13,10 @@ Live sessions are for table management. Strategy tools are reserved for simulate
 [Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
 
 ## Research snapshot
+
+In a [heads-up self-play study](experiments/selfplay/README.md), the policy with three raise sizes improved from −28.9 to +17.4 big blinds per 100 hands across five fixed opponents. It still lost to both new opponents. Its final opening strategy treated pocket aces and seven-deuce offsuit almost alike. The [failure analysis](docs/learning.md) examines that result and the limits of the experiment.
+
+![Kuhn strategy exploitability and Hold'em self-play returns](experiments/selfplay/curves.png)
 
 In [12,000 simulated hands](experiments/reference/README.md), the fixed rule-based player finished ahead of both simpler baselines. The paired interval for random versus check/call included zero. This measures a specific three-player lineup with fresh stacks, and generalization to new opponents remains open.
 
@@ -33,6 +37,15 @@ python -m venv .venv
 On Linux or macOS use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
 
 The [example](examples/play_hand.py) starts with stacks of 10, 20 and 50. Aces win the 30-chip main pot. Kings win the 20-chip side pot. The third player keeps the 30 uncommitted chips. The script then verifies that replaying the actions produces an identical final state.
+
+## Train on CPU
+
+After setup, run a small end-to-end training experiment with Python 3.11. Remove `--quick` for the full six-run study. The [research guide](docs/learning.md) also shows how to run the Kuhn solver alone and reload a saved policy.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[training]" -r experiments/requirements.txt
+.\.venv\Scripts\python.exe -m experiments.learning --quick
+```
 
 ## Compare an estimate with exact equity
 

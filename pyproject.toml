@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pokernight"
-version = "0.2.0"
+version = "0.3.0"
 description = "No-limit Texas Hold'em simulation, equity estimation and baseline policies"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.8"]
+training = ["torch==2.10.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

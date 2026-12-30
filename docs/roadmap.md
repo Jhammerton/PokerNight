@@ -25,13 +25,15 @@ Build an offline equity calculator for a known hero hand, known board and either
 
 **Exit criteria** A documented command reproduces a baseline report. Include an accuracy versus runtime plot and tests proving hidden cards cannot affect an agent's observation at a fixed public history.
 
-## 3. Train and evaluate policies (next)
+## 3. Train and evaluate policies (complete)
+
+[Methods and failure analysis](learning.md) · [Self-play results](../experiments/selfplay/README.md)
 
 First solve a small imperfect-information game such as Kuhn poker with counterfactual regret minimization (CFR). Compare its average strategy to a known game value and calculate exploitability in that small game. Then create a heads-up Hold'em environment with discrete legal bet sizes, masked actions and terminal chip-delta rewards. Train a PyTorch policy with self-play against a pool of frozen opponents. Start on CPU.
 
 **Exit criteria** Compare checkpoints with every baseline and held-out opponents on disjoint deal seeds. Publish learning curves, uncertainty across training seeds, compute cost, a bet-size ablation and a failure analysis. Distinguish empirical win rates from equilibrium guarantees. Record negative results.
 
-## 4. Deliver Poker Night on phones
+## 4. Deliver Poker Night on phones (next)
 
 Build the first FastAPI, PostgreSQL and React vertical slice. A host opens a table, shares a short join code or QR link and approves seats. Record buy-ins, rebuys, stacks, blind changes, pots, payouts and cash-outs. Derive session statistics and historical results from reconciled events. Use a mobile layout with large controls, visible connection status and clear pending actions.
 
