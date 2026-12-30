@@ -1,0 +1,182 @@
+.analytics,
+.tendencies {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.analysisHeading,
+.filters,
+.switchMode {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.switchMode {
+  background: #e6ebe1;
+  padding: 4px;
+  border-radius: 16px;
+  gap: 2px;
+}
+.switchMode button {
+  flex: 1;
+  white-space: nowrap;
+  min-height: 42px;
+}
+.switchMode [aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.filters {
+  justify-content: start;
+}
+.filters select {
+  max-width: 220px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.metrics > div {
+  padding: 17px 20px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.metrics b,
+.trend strong {
+  display: block;
+  font: 600 clamp(24px, 3.5vw, 36px) Fraunces;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.analysisColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
+  gap: 18px;
+}
+.tendencies .metrics {
+  grid-template-columns: 1fr 1fr;
+}
+.tendencies .metrics > div {
+  padding: 0;
+  border: 0;
+}
+.tendencies b {
+  font-size: 26px;
+}
+.trend {
+  background: linear-gradient(135deg, #124f44, #052f2b);
+  color: white;
+  padding: 24px 28px;
+  border-radius: 20px;
+  min-width: 0;
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+}
+.trend strong,
+.trend b {
+  color: var(--gold);
+}
+.trend svg {
+  width: 100%;
+  overflow: visible;
+  max-height: 250px;
+}
+.trend input {
+  width: 100%;
+  min-height: 26px;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.trend span,
+.nightRow div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trend .row {
+  font-size: 14px;
+  gap: 12px;
+}
+.analytics table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+}
+.analytics th,
+.analytics td {
+  text-align: right;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.analytics th {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.analytics :is(th, td):first-child {
+  text-align: left;
+}
+.analytics .invite {
+  width: fit-content;
+  margin-top: 14px;
+}
+.nightRow {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.nightRow small {
+  display: block;
+}
+.nightRow strong {
+  margin-left: auto;
+}
+.nightRow svg {
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .analysisHeading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .analytics,
+  .analysisColumns {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .analytics .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .analytics .metrics > div {
+    padding: 12px;
+  }
+  .analytics .tendencies .metrics > div {
+    padding: 0;
+  }
+  .trend,
+  .analytics .panel {
+    padding: 18px;
+  }
+  .analytics h2 {
+    font-size: 22px;
+  }
+  .analytics table {
+    font-size: 14px;
+  }
+  .analytics th,
+  .analytics td {
+    padding: 9px 2px;
+    overflow-wrap: anywhere;
+  }
+  .analytics select {
+    font-size: 16px;
+    padding: 9px;
+  }
+  .switchMode button {
+    padding: 0 9px;
+  }
+}

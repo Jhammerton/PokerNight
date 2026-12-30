@@ -97,6 +97,7 @@ def test_authorization_pending_reject_and_strategy_boundary(app):
     injected = {"opponent": "random", "command": "open", "session_id": table["id"]}
     assert host.post("/api/practice", json=injected).status_code == 422
     assert {p for p in app.openapi()["paths"] if not p.startswith("/api/reviews")} == {
+        "/api/analytics",
         "/api/practice",
         "/api/tables",
         "/api/join",
@@ -130,6 +131,7 @@ def test_full_lifecycle_reconnect_and_history(app):
     table = issue(host, table, "cash", player=a, amount=10)
     key = str(uuid4())
     before = table
+    assert host.get("/api/analytics").json()["nights"] == []
     table = issue(host, table, "close", key=key)
     assert issue(host, before, "close", key=key) == table
     assert table["closed"] and table["code"] is None
@@ -140,6 +142,11 @@ def test_full_lifecycle_reconnect_and_history(app):
     assert ledger["hands"] == 1 and ledger["volume"] == 60
     assert [p["cashed"] for p in ledger["players"]] == [185, 265]
     assert all(p["stack"] == 0 and p["wins"] == 1 for p in ledger["players"])
+    for phone, net in [(host, -15), (guest, 15)]:
+        (night,) = phone.get("/api/analytics").json()["nights"]
+        assert night["cashed"] - night["bought"] == net
+        assert night["wins"] == 1
+    assert client(app).get("/api/analytics").json()["nights"] == []
 
 
 def test_concurrent_edits_and_idempotency(app):
@@ -253,6 +260,11 @@ def test_practice_is_private_resumable_and_replayable(app, opponent):
     assert end["net"] == end["stacks"][0] - 40
     assert phone.post(path, json=raise_to).status_code == 409
     assert phone.post(path, json=opening).json() == end
+    report = phone.get("/api/analytics").json()
+    (result,) = report["results"]
+    assert result["vpip"] and result["pfr"] and result["button"]
+    assert result["gain"] == end["net"] == report["totals"][0]["net"]
+    assert client(app).get("/api/analytics").json()["results"] == []
     assert client(app).post(path, json=opening).json()["hands"] == 0
     assert phone.post("/api/reviews", json={"record": end["record"]}).status_code == 200
     following = phone.post(path, json=dict(opening, command="next", revision=1)).json()

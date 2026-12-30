@@ -61,6 +61,10 @@ The browser practice table uses the heads-up simulator, four selectable opponent
 
 The [adaptive strategy study](adaptive.md) evaluates a contextual bandit against the original self-play network and an ablation without opponent history. The practice table keeps a separate public-action profile for Adaptive AI. Generalization to human opponents and longer sessions is open.
 
+## 9. Track performance across games (v0.9.0)
+
+[Player analytics](analytics.md) provides rolling practice results, position and preflop statistics, lifetime totals by opponent and a separate history of closed poker nights. Migration 005 stores one result per completed practice hand. API and mobile tests cover privacy, corrected payouts, filtering and chart navigation.
+
 ## Delivery sequence
 
 Milestones 2 and 3 form the research track. Session management can start after milestone 1, independently of training. Review depends on the replay and equity interfaces, and can ship before a learned policy is ready. For each milestone publish the scope, reproducible commands, tests, limitations and one worked example in the repository.

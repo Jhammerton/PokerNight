@@ -73,6 +73,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Analytics */
+        get: operations["analytics_api_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/practice": {
         parameters: {
             query?: never;
@@ -157,6 +174,15 @@ export interface components {
             board: string[];
             /** Holes */
             holes: string[][];
+        };
+        /** Analytics */
+        Analytics: {
+            /** Totals */
+            totals: components["schemas"]["Totals"][];
+            /** Results */
+            results: components["schemas"]["PracticeResult"][];
+            /** Nights */
+            nights: components["schemas"]["NightResult"][];
         };
         /** Award */
         Award: {
@@ -345,6 +371,27 @@ export interface components {
          * @enum {string}
          */
         Move: "fold" | "check" | "call" | "raise_to";
+        /** NightResult */
+        NightResult: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Closed
+             * Format: date-time
+             */
+            closed: string;
+            /** Bought */
+            bought: number;
+            /** Cashed */
+            cashed: number;
+            /** Wins */
+            wins: number;
+        };
         /** Player */
         Player: {
             /**
@@ -391,6 +438,28 @@ export interface components {
             revision?: number | null;
             /** Target */
             target?: number | null;
+        };
+        /** PracticeResult */
+        PracticeResult: {
+            /** Opponent */
+            opponent: string;
+            /** Hand Number */
+            hand_number: number;
+            /**
+             * Completed
+             * Format: date-time
+             */
+            completed: string;
+            /** Button */
+            button: boolean;
+            /** Gain */
+            gain: number;
+            /** Vpip */
+            vpip: boolean;
+            /** Pfr */
+            pfr: boolean;
+            /** Showdown */
+            showdown: boolean;
         };
         /** PracticeState */
         PracticeState: {
@@ -599,6 +668,17 @@ export interface components {
             /** Closed */
             closed: string | null;
         };
+        /** Totals */
+        Totals: {
+            /** Opponent */
+            opponent: string;
+            /** Hands */
+            hands: number;
+            /** Wins */
+            wins: number;
+            /** Net */
+            net: number;
+        };
         /** Transfer */
         Transfer: {
             /**
@@ -794,6 +874,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analytics_api_analytics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analytics"];
                 };
             };
         };

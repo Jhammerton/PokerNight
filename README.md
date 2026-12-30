@@ -20,6 +20,14 @@ After [local setup](docs/live.md), choose **Play against AI** in the lobby. Each
 
 For a first hand, select **Check / call**, call the small blind and check through the flop, turn and river. Choose **Save & review decisions** to see equity and compare your choices with the trained policy. Use the browser back button to return. **Next hand** replaces the previous deal, rotates the button and resets stacks to 40 chips. Hands, wins and net chips accumulate per opponent. Only saved hands enter the replay library.
 
+## Track your results
+
+Open **Player analytics** in the lobby or **View analytics** from practice. Filter completed hands by opponent and select the last 20, 100 or 500 hands. Move the slider under the chip chart to inspect each result. **Poker nights** shows your buy-ins, cash-outs and session results for closed tables on this browser.
+
+<img src="docs/screenshots/analytics.png" width="300" alt="Mobile analytics dashboard illustrated with 20 synthetic practice results">
+
+The example uses synthetic data. Earlier practice hands count toward lifetime totals. Detailed trends start with v0.9.0. See [metric definitions and a worked example](docs/analytics.md).
+
 ## Host a poker night
 
 To review a finished hand, open **Hand analysis** in the lobby. Choose **Open example** to replay a flush draw, **Enter a hand** to record a game, or **Import JSON** to load a simulator export. Generate an importable example with `python examples/export_hand.py`. A finished live session also offers **Review a hand**. Enter its hand number and hand history to match the settled pot.

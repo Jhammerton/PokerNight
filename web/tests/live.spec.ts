@@ -102,12 +102,20 @@ test("two phones join, reconnect and see a corrected payout in history", async (
     await phone.reload();
     await expect(phone.getByText("+15", { exact: true })).toBeVisible();
     await phone.getByRole("link", { name: "All sessions" }).click();
-    await phone.getByText("Finished").click();
+    await phone.getByText("Finished", { exact: true }).click();
     await expect(phone.getByText("+5", { exact: true })).toBeVisible();
     await expect(phone.getByText("Reversed", { exact: false })).toBeVisible();
     await fits(phone);
   }
   await capture(b, "history");
+  await b.goto("/#analytics");
+  await tap(b, "Poker nights");
+  await expect(b.locator(".nightRow")).toHaveCount(1);
+  await expect(b.locator(".nightRow strong")).toHaveText("+15");
+  await expect(b.locator(".trend strong")).toHaveText("+15");
+  await fits(b);
+  await b.locator(".nightRow").click();
+  await expect(b.getByRole("heading", { name: "Standings" })).toBeVisible();
   await a.close();
   await b.close();
 });

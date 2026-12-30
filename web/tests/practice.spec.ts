@@ -42,4 +42,30 @@ test("practice resumes a hand, settles once and opens the completed review", asy
   await button("Next hand").click();
   await expect(button("Check")).toBeVisible();
   await expect(page.locator(".practiceStats b").first()).toHaveText("1");
+  await page.getByRole("link", { name: "View analytics" }).click();
+  const lifetime = page.getByRole("table", { name: "Lifetime results" });
+  await expect(lifetime).toContainText("Check / call");
+  await expect(page.getByLabel("Explore results")).toHaveValue("2");
+  await page.getByLabel("Filter opponent").selectOption("adaptive");
+  await expect(page.getByLabel("Explore results")).toHaveValue("1");
+  await expect(page.locator(".trend strong")).toHaveText("-1");
+  await expect(page.locator(".tendencies")).toContainText("0.0%");
+  await page.getByLabel("Explore results").press("Home");
+  await expect(page.locator(".trend strong")).toHaveText("0");
+  await page.getByLabel("Filter opponent").selectOption("check_call");
+  await expect(page.locator(".tendencies .metrics b")).toHaveText([
+    "100.0%",
+    "0.0%",
+    "100.0%",
+    "—",
+  ]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: info.outputPath("analytics.png"),
+    fullPage: true,
+  });
 });
