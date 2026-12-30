@@ -1,0 +1,67 @@
+{
+  "title": "Hearts on the river",
+  "hero": 0,
+  "stacks": [
+    40,
+    40
+  ],
+  "button": 0,
+  "small_blind": 1,
+  "big_blind": 2,
+  "holes": [
+    "Kh Qh",
+    "As Ad"
+  ],
+  "board": "Jh Th 2c 3s 9h",
+  "actions": [
+    {
+      "seat": 0,
+      "move": "raise_to",
+      "target": 6
+    },
+    {
+      "seat": 1,
+      "move": "call",
+      "target": null
+    },
+    {
+      "seat": 1,
+      "move": "raise_to",
+      "target": 6
+    },
+    {
+      "seat": 0,
+      "move": "call",
+      "target": null
+    },
+    {
+      "seat": 1,
+      "move": "raise_to",
+      "target": 12
+    },
+    {
+      "seat": 0,
+      "move": "call",
+      "target": null
+    },
+    {
+      "seat": 1,
+      "move": "check",
+      "target": null
+    },
+    {
+      "seat": 0,
+      "move": "raise_to",
+      "target": 16
+    },
+    {
+      "seat": 1,
+      "move": "call",
+      "target": null
+    }
+  ],
+  "final_stacks": [
+    80,
+    0
+  ]
+}

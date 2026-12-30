@@ -265,6 +265,19 @@ def start_hand(
     if len(order) != 52:
         raise ValueError("Expected a full 52-card deck")
     validate_cards(order)
+    stacks, bets, bb = post_blinds(table)
+    return Hand(
+        table=table,
+        deck=order,
+        stacks=stacks,
+        committed=bets,
+        bets=bets,
+        last_full_raise=table.big_blind,
+    )._advance(bb)
+
+
+def post_blinds(table: Table) -> tuple[tuple[int, ...], tuple[int, ...], int]:
+    """Starting stacks, commitments and big blind seat, independent of the deal."""
     size = len(table.stacks)
     sb = table.button if size == 2 else (table.button + 1) % size
     bb = (sb + 1) % size
@@ -272,14 +285,7 @@ def start_hand(
     bets[sb] = min(table.small_blind, table.stacks[sb])
     bets[bb] = min(table.big_blind, table.stacks[bb])
     stacks = tuple(stack - bets[i] for i, stack in enumerate(table.stacks))
-    return Hand(
-        table=table,
-        deck=order,
-        stacks=stacks,
-        committed=tuple(bets),
-        bets=tuple(bets),
-        last_full_raise=table.big_blind,
-    )._advance(bb)
+    return stacks, tuple(bets), bb
 
 
 def replay(table: Table, deck: Sequence[Card], actions: Iterable[Action]) -> Hand:

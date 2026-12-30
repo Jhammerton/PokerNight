@@ -94,7 +94,7 @@ def test_authorization_pending_reject_and_strategy_boundary(app):
     assert other.post("/api/join", json={"code": table["code"], "name": "ALEX"}).status_code == 409
     issue(host, table, "equity", status=422)
     issue(host, table, "buy", player=table["me"], amount=5, cards="As Kd", status=422)
-    assert set(app.openapi()["paths"]) == {
+    assert {p for p in app.openapi()["paths"] if not p.startswith("/api/reviews")} == {
         "/api/tables",
         "/api/join",
         "/api/tables/{sid}",
@@ -182,3 +182,47 @@ def test_invalid_input_rolls_back_and_join_limit(app):
         if status == 429:
             break
     assert statuses[0] == 404 and statuses[-1] == 429
+
+
+def test_private_review_requires_verified_closed_session(app):
+    import json
+    from pathlib import Path
+
+    host, outsider = client(app), client(app)
+    table = create(host)
+    record = json.loads(Path("web/public/example-hand.json").read_text())
+    body = {"record": record, "session_id": table["id"], "hand_number": 1}
+    path = "/api/reviews"
+    assert host.post(path, json=body).status_code == 403
+    player = table["me"]
+    table = issue(host, table, "contribute", player=player, amount=80)
+    table = issue(host, table, "award", shares=[{"player": player, "amount": 80}])
+    assert host.post(path, json=body).status_code == 403
+    table = issue(host, table, "undo", target=table["revision"])
+    table = issue(host, table, "award", shares=[{"player": player, "amount": 80}])
+    issue(host, table, "close")
+    assert outsider.post(path, json=body).status_code == 403
+    assert host.post(path, json=body | {"hand_number": 2}).status_code == 403
+    assert host.post(path, json={"record": record | {"actions": []}}).status_code == 422
+    assert (
+        host.post(
+            path,
+            json=body
+            | {
+                "record": record
+                | {"actions": [{"seat": 0, "move": "fold"}], "board": "", "final_stacks": None}
+            },
+        ).status_code
+        == 422
+    )
+    response = host.post(path, json=body)
+    assert response.status_code == 200, response.text
+    saved = response.json()
+    assert saved["analysis"]["net"] == 40
+    assert host.post(path, json=body).json() == saved
+    assert len(host.get(path).json()) == 1 and not outsider.get(path).json()
+    url = path + "/" + saved["id"]
+    assert outsider.get(url).status_code == 404
+    outsider.delete(url)
+    assert host.get(url).json() == saved
+    assert host.delete(url).status_code == 204 and host.get(path).json() == []

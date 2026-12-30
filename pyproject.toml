@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pokernight"
-version = "0.4.0"
+version = "0.5.0"
 description = "No-limit Texas Hold'em simulation, equity estimation and baseline policies"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -17,6 +17,7 @@ live = ["fastapi==0.170.4", "pydantic==2.14.4", "uvicorn==0.58.0", "psycopg[bina
 
 [tool.setuptools.package-data]
 "pokernight.api" = ["*.sql"]
+"pokernight.review" = ["*.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -73,6 +73,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Library */
+        get: operations["library_api_reviews_get"];
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Review */
+        get: operations["read_review_api_reviews__review_id__get"];
+        put?: never;
+        post?: never;
+        /** Forget */
+        delete: operations["forget_api_reviews__review_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -89,6 +125,21 @@ export interface components {
              * Format: uuid
              */
             player: string;
+        };
+        /** Analysis */
+        Analysis: {
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /** Pot */
+            pot: number;
+            /** Final Stacks */
+            final_stacks: number[] | null;
+            /** Net */
+            net: number | null;
+            /** Board */
+            board: string[];
+            /** Holes */
+            holes: string[][];
         };
         /** Award */
         Award: {
@@ -151,6 +202,28 @@ export interface components {
             buy_in: number;
             blinds: components["schemas"]["Blinds"];
         };
+        /** EquityResult */
+        EquityResult: {
+            /** Samples */
+            samples: number;
+            /** Seed */
+            seed: number | null;
+            /** Wins */
+            wins: number;
+            /** Ties */
+            ties: number;
+            /** Losses */
+            losses: number;
+            /** Equity */
+            equity: number;
+            /** Standard Error */
+            standard_error: number;
+            /** Interval95 */
+            interval95: [
+                number,
+                number
+            ];
+        };
         /** Event */
         Event: {
             /** Revision */
@@ -163,10 +236,40 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /** Frequency */
+        Frequency: {
+            /** Label */
+            label: string;
+            /** Probability */
+            probability: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** History */
+        History: {
+            /** Title */
+            title: string;
+            /** Hero */
+            hero: number;
+            /** Stacks */
+            stacks: number[];
+            /** Button */
+            button: number;
+            /** Small Blind */
+            small_blind: number;
+            /** Big Blind */
+            big_blind: number;
+            /** Holes */
+            holes: (string | null)[];
+            /** Board */
+            board: string;
+            /** Actions */
+            actions: components["schemas"]["LoggedAction"][];
+            /** Final Stacks */
+            final_stacks?: number[] | null;
         };
         /** Join */
         Join: {
@@ -198,6 +301,33 @@ export interface components {
             /** Last Edit */
             last_edit?: number | null;
         };
+        /** LoggedAction */
+        LoggedAction: {
+            /** Seat */
+            seat: number;
+            move: components["schemas"]["Move"];
+            /** Target */
+            target?: number | null;
+        };
+        /** Metrics */
+        Metrics: {
+            /** Opponents */
+            opponents: number;
+            equity: components["schemas"]["EquityResult"];
+            /** Call */
+            call: number;
+            /** Threshold */
+            threshold: number | null;
+            /** Checkdown Ev */
+            checkdown_ev: number | null;
+            /** Distribution */
+            distribution: components["schemas"]["Frequency"][];
+        };
+        /**
+         * Move
+         * @enum {string}
+         */
+        Move: "fold" | "check" | "call" | "raise_to";
         /** Player */
         Player: {
             /**
@@ -237,6 +367,27 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** Review */
+        Review: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Session Id */
+            session_id: string | null;
+            /** Hand Number */
+            hand_number: number | null;
+            record: components["schemas"]["History"];
+            analysis: components["schemas"]["Analysis"];
         };
         /** Share */
         Share: {
@@ -285,6 +436,47 @@ export interface components {
             requests: components["schemas"]["Requester"][];
             /** Activity */
             activity: components["schemas"]["Event"][];
+        };
+        /** Step */
+        Step: {
+            /** Street */
+            street: string;
+            /** Board */
+            board: string[];
+            /** Pot */
+            pot: number;
+            /** Seat */
+            seat: number;
+            /** Label */
+            label: string;
+            metrics: components["schemas"]["Metrics"] | null;
+        };
+        /** Submission */
+        Submission: {
+            record: components["schemas"]["History"];
+            /** Session Id */
+            session_id?: string | null;
+            /** Hand Number */
+            hand_number?: number | null;
+        };
+        /** Summary */
+        Summary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /** Session Id */
+            session_id: string | null;
+            /** Hand Number */
+            hand_number: number | null;
         };
         /** TableInfo */
         TableInfo: {
@@ -495,6 +687,119 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Snapshot"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    library_api_reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"][];
+                };
+            };
+        };
+    };
+    submit_api_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Submission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_review_api_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_api_reviews__review_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
