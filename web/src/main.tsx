@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowLeft,
   ArrowRight,
+  ChartNoAxesCombined,
   Check,
   ChevronRight,
   Clock,
@@ -27,6 +28,7 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
+import { Reviews } from "./Reviews";
 import { Form, type Modal } from "./Forms";
 import {
   ApiError,
@@ -88,6 +90,16 @@ function Lobby({
         </div>
         <Art />
       </section>
+      <a className="panel sessionLink reviewLink" href="#review">
+        <div className="tile">
+          <ChartNoAxesCombined />
+        </div>
+        <div className="grow">
+          <b>Hand analysis</b>
+          <small>Replay a completed hand and explore your decisions.</small>
+        </div>
+        <ArrowRight />
+      </a>
       <section>
         <div className="sectionTitle">
           <h2>Your sessions</h2>
@@ -189,6 +201,11 @@ function Live({
           <h1>{t.title}</h1>
         </div>
         {t.code && <Code code={t.code} />}
+        {t.closed && l && l.hands > 0 && (
+          <a className="invite" href={"#review/session/" + t.id}>
+            Review a hand <ArrowRight />
+          </a>
+        )}
       </div>
       {!l ? (
         <div className="panel empty">
@@ -412,6 +429,7 @@ function Live({
 
 function App() {
   const [page, setPage] = useState(location.hash.slice(1));
+  const reviewing = page === "review" || page.startsWith("review/");
   const [tables, setTables] = useState<Info[]>([]);
   const [table, setTable] = useState<Table>();
   const [modal, setModal] = useState<{ kind: Modal; table?: Table }>();
@@ -431,7 +449,7 @@ function App() {
         ready.current = true;
         setTables(list);
       }
-      if (page) {
+      if (page && !reviewing) {
         const latest = await request<Table>(
           "tables/" + encodeURIComponent(page),
         );
@@ -446,7 +464,7 @@ function App() {
         setOnline(true);
       } else setOnline(false);
     }
-  }, [page]);
+  }, [page, reviewing]);
   useEffect(() => {
     const change = () => {
       sequence.current++;
@@ -463,7 +481,8 @@ function App() {
       timer = 0;
     async function loop() {
       if (!document.hidden) await refresh();
-      if (active) timer = window.setTimeout(loop, page ? 2000 : 8000);
+      if (active && !reviewing)
+        timer = window.setTimeout(loop, page ? 2000 : 8000);
     }
     loop();
     const resume = () => {
@@ -477,7 +496,7 @@ function App() {
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [page, refresh]);
+  }, [page, refresh, reviewing]);
   const open: Open = (kind) => {
     setError("");
     setModal({ kind, table });
@@ -564,7 +583,9 @@ function App() {
             Unable to sync. Changes are paused until you reconnect.
           </p>
         )}
-        {page ? (
+        {reviewing ? (
+          online && <Reviews key={page} page={page} />
+        ) : page ? (
           table ? (
             <Live table={table} open={open} send={submit} disabled={disabled} />
           ) : (

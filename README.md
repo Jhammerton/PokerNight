@@ -6,13 +6,17 @@ PokerNight combines an in-person table manager with an offline Texas Hold'em res
 | --- | --- | --- |
 | AI Training | Rules engine, Monte Carlo and exact equity, baseline opponents, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
 | Poker Night | Host approval, phone joining, buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
-| Hand Analysis | Replay of simulated hands with a known deck | Completed-hand entry, decision review, charts and photo import |
+| Hand Analysis | Manual entry, simulator imports, street replay, equity and policy comparisons | Photo import |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
 [Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
 
 ## Host a poker night
+
+To review a finished hand, open **Hand analysis** in the lobby. Choose **Open example** to replay a flush draw, **Enter a hand** to record a game, or **Import JSON** to load a simulator export. Generate an importable example with `python examples/export_hand.py`. A finished live session also offers **Review a hand**. Enter its hand number and hand history to match the settled pot.
+
+Each decision shows the cards available at that point. Equity assumes uniformly random opponents. Call values assume betting ends after the call. The heads-up model frequencies come from the v0.3.0 self-play experiment. Unknown opponent cards stay blank and can leave the final showdown result unresolved.
 
 The [live session guide](docs/live.md) covers setup, sharing a table with phones and recovering from a connection drop. The React client and FastAPI service share one origin. PostgreSQL records each edit and checks that all chips balance.
 

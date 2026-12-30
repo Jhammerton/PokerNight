@@ -41,13 +41,13 @@ Build the first FastAPI, PostgreSQL and React vertical slice. A host opens a tab
 
 **Exit criteria** Two phones can join, reconnect and finish a session. Retried writes have one effect, concurrent edits conflict safely, unauthorized users cannot change stacks, and totals reconcile after a correction. Exercise migrations and API tests against PostgreSQL. Verify that live endpoints expose no strategic assistance.
 
-## 5. Deliver completed-hand analysis (next)
+## 5. Deliver completed-hand analysis (complete)
 
 Support manual entry and import of completed simulated hands. Validate card uniqueness and action order, flag missing information and step through a street at a time. Let the user compare equity, pot odds and model action distributions with visible assumptions. Separate estimated action values from the realized result. Render confidence intervals and accessible tabular equivalents on mobile.
 
 **Exit criteria** Replay a saved fixture and match engine results. Changing the river cannot change a flop estimate with the same inputs and seed. Live sessions cannot submit hands to review before closure of the relevant hand. Unknown cards remain unknown.
 
-## 6. Explore photo import
+## 6. Explore photo import (next)
 
 Use consented or synthetic photographs for offline, completed-hand entry. Split data by physical deck and capture session. Measure per-card precision/recall, exact full-hand accuracy and calibration under glare and occlusion. Require user confirmation, flag duplicates and provide manual fallback. Avoid retaining raw photos by default.
 

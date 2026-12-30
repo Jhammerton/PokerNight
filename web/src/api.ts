@@ -28,13 +28,13 @@ export class ApiError extends Error {
 }
 export async function request<T>(
   path: string,
-  body?: Create | Join | Models["Command"],
+  body?: Create | Join | Models["Command"] | Models["Submission"],
 ): Promise<T> {
   const res = await fetch("/api/" + path, {
     method: body ? "POST" : "GET",
     headers: { "X-PokerNight": "1", "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(9000),
+    signal: AbortSignal.timeout(path === "reviews" ? 60000 : 9000),
   });
   if (!res.ok) {
     const detail = (await res.json().catch(() => null))?.detail;
