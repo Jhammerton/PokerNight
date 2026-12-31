@@ -51,6 +51,9 @@ test("two phones join, reconnect and see a corrected payout in history", async (
     await expect(phone.getByRole("button", { name: "Add to pot" })).toHaveCount(
       0,
     );
+    await expect(
+      phone.getByRole("button", { name: "Plan starting chips" }),
+    ).toHaveCount(0);
     await fits(phone);
     return phone;
   }

@@ -1,0 +1,95 @@
+.chipPlanner {
+  padding: 0;
+  margin-bottom: 18px;
+}
+.chipToggle {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 16px 20px;
+  color: var(--green);
+}
+.chipToggle svg:last-child {
+  margin-left: auto;
+}
+.chipToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.chipBody {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 24px;
+  padding: 6px 22px 22px;
+}
+.chipBody > * {
+  min-width: 0;
+}
+.chipBody select {
+  margin: 5px 0;
+}
+.inventory summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 12px 0;
+}
+.chipFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.chipFields input {
+  padding: 6px;
+}
+.inventory button {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.chipBody table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 12px 0;
+  font-size: 14px;
+  text-align: right;
+}
+.chipBody th,
+.chipBody td {
+  padding: 9px 3px;
+  text-align: right;
+  border-bottom: 1px solid var(--edge);
+}
+.chipBody th:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.chipBody td:nth-child(2),
+.chipBody th:nth-child(2) {
+  font-weight: 700;
+  background: #e5efe8;
+  color: var(--green);
+  text-align: center;
+}
+.chipBody tfoot {
+  font-weight: 700;
+}
+.disc {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  border: 2px dashed #ffffffce;
+  box-shadow: 0 0 0 1px #929d99;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+@media (max-width: 760px) {
+  .chipBody {
+    grid-template-columns: 1fr;
+    padding: 4px 14px 18px;
+    gap: 16px;
+  }
+  .chipBody table {
+    font-size: 13px;
+  }
+}

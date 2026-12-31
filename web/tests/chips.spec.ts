@@ -1,0 +1,78 @@
+import { test, expect } from "@playwright/test";
+import { distribute } from "../src/chips";
+
+test("equal stacks respect limited inventory, exact values and blinds", () => {
+  for (let players = 2; players <= 9; players++) {
+    const set = [
+      { color: "White", value: 1, stock: 27 },
+      { color: "Red", value: 5, stock: 38 },
+      { color: "Blue", value: 7, stock: 18 },
+    ];
+    for (let target = 1; target <= 60; target++) {
+      let possible = false;
+      for (let a = 0; a * players <= 27; a++)
+        for (let b = 0; b * players <= 38; b++) {
+          const c = (target - a - 5 * b) / 7;
+          if (Number.isInteger(c) && c >= 0 && c * players <= 18)
+            possible = true;
+        }
+      const { rows } = distribute(set, players, target, 1, 2);
+      expect(Boolean(rows)).toBe(possible);
+      if (rows) {
+        expect(rows.reduce((sum, r) => sum + r.each * r.value, 0)).toBe(target);
+        expect(
+          rows.every(
+            (r) => r.bank >= 0 && r.bank + r.each * players === r.stock,
+          ),
+        ).toBe(true);
+      }
+    }
+  }
+  expect(
+    distribute([{ color: "Red", value: 5, stock: 80 }], 4, 100, 1, 2).change,
+  ).toBe(false);
+});
+
+test("host plans six stacks and reuses a custom case without changing the ledger", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start a table" }).click();
+  await page.getByLabel("Your name").fill("Jack");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Start a table" })
+    .click();
+  const toggle = page.getByRole("button", { name: "Plan starting chips" });
+  await toggle.click();
+  const players = page.getByLabel("Total players, including you");
+  await players.selectOption("6");
+  await expect(page.getByText("27 chips per player")).toBeVisible();
+  await expect(page.locator(".chipBody tfoot td")).toHaveText([
+    "27",
+    "162",
+    "138",
+  ]);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: info.outputPath("chip-plan.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 320, height: 750 });
+  await page.getByText("Edit chip set", { exact: false }).click();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  for (const color of ["White", "Red", "Blue", "Green"])
+    await page.getByLabel(color + " count").fill("0");
+  await page.getByLabel("Black count").fill("11");
+  await expect(page.getByText(/No identical stacks/)).toBeVisible();
+  await page.getByLabel("Black count").fill("12");
+  await expect(page.getByText(/need change/)).toBeVisible();
+  await page.getByRole("button", { name: "Save chip set" }).click();
+  await page.reload();
+  await toggle.click();
+  await expect(page.locator(".chipBody tbody td")).toHaveText(["2", "4", "8"]);
+  await expect(page.locator(".pot")).toHaveText("0 chips");
+  await expect(page.locator(".stats")).toContainText("1 / 9");
+});

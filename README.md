@@ -5,7 +5,7 @@ PokerNight combines an in-person table manager with an offline Texas Hold'em res
 | Mode | Available now | Planned |
 | --- | --- | --- |
 | AI Training | Play heads-up against five opponents, review decisions, run equity experiments, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
-| Poker Night | Host approval, phone joining, buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
+| Poker Night | Host approval, phone joining, [starting chip planner](docs/live.md#plan-starting-chips), buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
 | Hand Analysis | Manual entry, simulator imports, street replay, equity and policy comparisons and [on-device neural card recognition](docs/vision.md) | Broader testing across decks and phones |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
