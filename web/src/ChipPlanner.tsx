@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import { Coins, ChevronDown } from "lucide-react";
 import { fmt } from "./api";
-import { colors, distribute, validSet, type Chip } from "./chips";
+import {
+  colors,
+  distribute,
+  validSet,
+  styles,
+  type Style,
+  type Chip,
+} from "./chips";
 import "./chips.css";
 
 const key = "pokernight.chipSet.v1";
@@ -30,6 +37,7 @@ function Planner({
   small: number;
   big: number;
 }) {
+  const [style, setStyle] = useState<Style>("Balanced");
   const [requested, setPlayers] = useState(2);
   const players = Math.max(requested, seats);
   const [set, update] = useState(load);
@@ -39,12 +47,12 @@ function Planner({
   const plan = useMemo(
     () =>
       valid
-        ? distribute(set, players, buyIn, small, big)
+        ? distribute(set, players, buyIn, small, big, style)
         : {
             error:
               "Enter a positive whole value and a count from 0 to 9,999 for each color.",
           },
-    [valid, set, players, buyIn, small, big],
+    [valid, set, players, buyIn, small, big, style],
   );
   function save() {
     try {
@@ -70,6 +78,22 @@ function Planner({
               ))}
           </select>
         </label>
+        <div
+          className="stackStyles"
+          role="group"
+          aria-label="Chip distribution"
+        >
+          {(Object.keys(styles) as Style[]).map((option) => (
+            <button
+              key={option}
+              aria-pressed={style === option}
+              onClick={() => setStyle(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        <small>{styles[style]}</small>
         <details className="inventory">
           <summary>
             Edit chip set ·{" "}
