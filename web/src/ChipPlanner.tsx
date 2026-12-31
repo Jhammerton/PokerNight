@@ -204,6 +204,12 @@ function Planner({
                 </tr>
               </tfoot>
             </table>
+            {!plan.ordered && (
+              <small className="mixNote">
+                To match the buy-in with this set, some larger chips outnumber
+                smaller ones.
+              </small>
+            )}
             {!plan.change && (
               <p role="alert">
                 You may need change to post the blinds. Include more low-value
