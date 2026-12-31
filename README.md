@@ -10,7 +10,7 @@ PokerNight combines an in-person table manager with an offline Texas Hold'em res
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
-[Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md)
+[Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md) · [Deployment tests](docs/deployment.md)
 
 ## Play against AI
 

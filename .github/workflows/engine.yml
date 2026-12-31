@@ -6,6 +6,34 @@ permissions:
   contents: read
 
 jobs:
+  container:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: container_test
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d container_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pokernight:test .
+      - name: Test runtime, migrations, assets and restart
+        run: |
+          docker run -d --name practice --network host --read-only \
+            -e PORT=18144 \
+            -e POKERNIGHT_DATABASE_URL=postgresql://postgres:ci_only@127.0.0.1:5432/container_test \
+            pokernight:test
+          python3 scripts/check_container.py
+          docker restart practice
+          python3 scripts/check_container.py --ready
+      - if: failure()
+        run: docker logs practice
+
   tests:
     runs-on: ubuntu-latest
     strategy:

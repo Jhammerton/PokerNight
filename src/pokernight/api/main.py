@@ -10,6 +10,7 @@ from uuid import UUID
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from psycopg import Error as DatabaseError
 
 from pokernight.sessions.ledger import Command
 
@@ -30,6 +31,8 @@ def identity(request: Request) -> str:
 
 def create_app(database_url: str | None = None) -> FastAPI:
     url = database_url or os.environ.get("POKERNIGHT_DATABASE_URL", "")
+    dist = Path(os.environ.get("POKERNIGHT_WEB_DIR", "web/dist"))
+    secure_cookies = os.environ.get("POKERNIGHT_SECURE_COOKIES") == "1"
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -40,7 +43,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     app = FastAPI(
         title="PokerNight",
-        version="0.10.0",
+        version="0.11.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -61,6 +64,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
         )
         return response
 
+    @app.get("/healthz", include_in_schema=False)
+    def health() -> Response:
+        if not (dist / "index.html").is_file():
+            return Response(status_code=503)
+        try:
+            with store.connect(url) as db:
+                db.execute("SELECT 1 FROM poker_migrations LIMIT 1")
+        except DatabaseError:
+            return Response(status_code=503)
+        return Response(status_code=200)
+
     @app.get("/api/tables")
     def lobby(request: Request, response: Response) -> list[store.TableInfo]:
         if not request.cookies.get(COOKIE):
@@ -69,7 +83,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 secrets.token_urlsafe(32),
                 httponly=True,
                 samesite="strict",
-                secure=request.url.scheme == "https",
+                secure=secure_cookies or request.url.scheme == "https",
                 path="/api",
                 max_age=31536000,
             )
@@ -108,7 +122,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(analytics_routes(url, identity))
     app.include_router(practice_routes(url, identity))
     app.include_router(review_routes(url, identity))
-    dist = Path(os.environ.get("POKERNIGHT_WEB_DIR", "web/dist"))
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app

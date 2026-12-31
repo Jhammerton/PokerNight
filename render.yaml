@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: pokernight
+    runtime: docker
+    branch: main
+    plan: free
+    region: oregon
+    autoDeployTrigger: "off"
+    healthCheckPath: /healthz
+    envVars:
+      - key: POKERNIGHT_DATABASE_URL
+        fromDatabase:
+          name: pokernight-db
+          property: connectionString
+
+databases:
+  - name: pokernight-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "17"
+    ipAllowList: []

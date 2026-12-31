@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(not URL, reason="Requires isolated PostgreSQL te
 
 
 @pytest.fixture
-def app():
+def database_url():
     schema = f"test_{uuid4().hex}"
     with psycopg.connect(URL, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
@@ -24,9 +24,14 @@ def app():
             url = psycopg.conninfo.make_conninfo(URL, options=f"-c search_path={schema}")
             migrate(url)
             migrate(url)
-            yield create_app(url)
+            yield url
         finally:
             db.execute(f"DROP SCHEMA {schema} CASCADE")
+
+
+@pytest.fixture
+def app(database_url):
+    return create_app(database_url)
 
 
 def client(app):
@@ -35,6 +40,19 @@ def client(app):
     assert connected.status_code == 200
     assert "HttpOnly" in connected.headers["set-cookie"]
     return phone
+
+
+def test_deployment_readiness_and_secure_cookie(database_url, tmp_path, monkeypatch):
+    monkeypatch.setenv("POKERNIGHT_WEB_DIR", str(tmp_path))
+    monkeypatch.setenv("POKERNIGHT_SECURE_COOKIES", "1")
+    deployed = TestClient(create_app(database_url), headers={"X-PokerNight": "1"})
+    assert deployed.get("/healthz").status_code == 503
+    (tmp_path / "index.html").write_text("ready", encoding="utf8")
+    assert deployed.get("/healthz").status_code == 200
+    assert "Secure" in deployed.get("/api/tables").headers["set-cookie"]
+    broken = TestClient(create_app("invalid-connection-string"))
+    unavailable = broken.get("/healthz")
+    assert unavailable.status_code == 503 and not unavailable.content
 
 
 def create(host):
