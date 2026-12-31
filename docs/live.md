@@ -4,6 +4,16 @@ Start a table, share its six-character code and approve people you recognize. Th
 
 <p><img src="screenshots/lobby.png" alt="Mobile lobby with host and join buttons" width="300"> <img src="screenshots/results.png" alt="Final standings and activity after correcting a payout" width="300"></p>
 
+## Plan starting chips
+
+After creating a table, open **Plan starting chips** under the table code. Select the total number of players including yourself (2 to 9). You can plan before everyone joins. The minimum rises as seats fill.
+
+Open **Edit chip set** and enter each color's value in table units and its count in your full case. Set unused colors to zero. **Save chip set** remembers the inventory in this browser for future games. The headcount resets on reload.
+
+For [six players with the sample case](screenshots/chip-plan.png), a 200 buy-in and 1/2 blinds, give each person 10 white ones, 8 red fives, 5 blue tens and 4 green twenty-fives. Pull 60 white, 48 red, 30 blue and 24 green chips. That leaves 138 chips in the bank.
+
+Each color's limit is its count divided by the player count, rounded down. The planner searches for an exact buy-in within those limits, favoring a mix with extra small chips. It checks whether a player can post each blind separately and warns if change may be needed. The search has a work limit for large custom sets. The planner only describes starting stacks. It never seats players, changes the ledger or tracks physical chips after play begins.
+
 ## Run locally
 
 Use Python 3.11, Node.js 24 and a PostgreSQL 17 database. The database role needs permission to create tables in its own schema. Run from the repository root in PowerShell. Replace the example connection string with one for an empty database you control.

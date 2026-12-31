@@ -29,6 +29,7 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
+import { ChipPlanner } from "./ChipPlanner";
 import { Analytics } from "./Analytics";
 import { Research } from "./Research";
 import { Practice } from "./Practice";
@@ -286,6 +287,15 @@ function Live({
                 </div>
               ))}
             </div>
+          )}
+          {host && t.buy_in && (
+            <ChipPlanner
+              key={t.id}
+              seats={l.players.length}
+              buyIn={t.buy_in}
+              small={l.blinds.small}
+              big={l.blinds.big}
+            />
           )}
           <div className="dashboard">
             <section className="felt summary">
