@@ -9,7 +9,7 @@ export const colors = [
   "Orange",
 ];
 export const styles = {
-  Compact: "Fewer chips for quick setup.",
+  Compact: "Fewer chips while favoring small denominations.",
   Balanced: "A practical mix of small and large chips.",
   Deep: "More chips for frequent betting.",
 };
@@ -37,6 +37,32 @@ function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }
 
+// Compare quantities by value, combining colors with the same denomination.
+// Prefer a descending mix. When exact change prevents that, favor a clear
+// lead for the smallest chip and minimize the largest jump in quantity.
+function orderPenalty(chips: Chip[], counts: number[]) {
+  let peak = 0,
+    jump = 0,
+    group = 0;
+  for (let i = 0; i < chips.length; i++) {
+    group += counts[i];
+    if (chips[i].value === chips[i + 1]?.value) continue;
+    jump = Math.max(jump, peak - group);
+    if (i === chips.length - 1) {
+      if (!jump) return group > peak ? 0 : 1;
+      const limit = chips.reduce((sum, c) => sum + c.stock, 0);
+      return (
+        2 +
+        jump +
+        (group > peak ? 0 : group === peak ? limit + 1 : 2 * (limit + 1))
+      );
+    }
+    peak = Math.max(peak, group);
+    group = 0;
+  }
+  return 0;
+}
+
 // Search large denominations first. Suffix capacity and divisibility rule
 // out impossible branches before we try individual counts.
 function search(
@@ -55,13 +81,22 @@ function search(
     capacity[i] = capacity[i + 1] + stock * value;
     divisor[i] = gcd(divisor[i + 1], value);
   }
+  // One ordering step outweighs every possible style penalty combined.
+  const weight =
+    1 +
+    chips.reduce(
+      (sum, c) => sum + (style === "Balanced" ? c.stock ** 2 : c.stock),
+      0,
+    );
   const counts = Array<number>(n).fill(0);
   let best: number[] | undefined,
     cost = Infinity;
   function visit(i: number, left: number, score: number) {
     if (--budget.left < 0 || score >= cost || left > capacity[i]) return;
     if (i === n) {
-      if (left === 0 && (!accept || accept(counts, score))) {
+      if (left !== 0) return;
+      if (accept) score += weight * orderPenalty(chips, counts);
+      if (score < cost && (!accept || accept(counts, score))) {
         best = counts.slice();
         cost = score;
       }
@@ -159,5 +194,6 @@ export function distribute(
         bank: c.stock - each * players,
       };
     });
-  return { rows, change, count: counts.reduce((a, b) => a + b, 0) };
+  const ordered = orderPenalty(chips, counts) <= 1;
+  return { rows, ordered, change, count: counts.reduce((a, b) => a + b, 0) };
 }

@@ -64,6 +64,11 @@
   background: var(--green);
   color: white;
 }
+.mixNote {
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--green);
+}
 .chipBody table {
   border-collapse: collapse;
   width: 100%;
