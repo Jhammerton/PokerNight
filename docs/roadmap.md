@@ -69,6 +69,10 @@ The [adaptive strategy study](adaptive.md) evaluates a contextual bandit against
 
 The camera workflow now runs a compact PyTorch-trained classifier in the browser. [Vision experiments](vision.md) compare the original templates with neural recognition on synthetic scenes and a public collection of physical card photographs. Evaluation on independent phone captures and other deck designs remains open.
 
+## 11. Prepare and test deployment (v0.11.0)
+
+Build one container for the React client and FastAPI service, verify a clean PostgreSQL migration, and exercise the packaged models, static assets and readiness endpoint in CI. The [deployment guide](deployment.md) covers the optional Render configuration and the checks that require a running host.
+
 ## Delivery sequence
 
 Milestones 2 and 3 form the research track. Session management can start after milestone 1, independently of training. Review depends on the replay and equity interfaces, and can ship before a learned policy is ready. For each milestone publish the scope, reproducible commands, tests, limitations and one worked example in the repository.
