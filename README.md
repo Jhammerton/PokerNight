@@ -4,13 +4,25 @@ PokerNight combines an in-person table manager with an offline Texas Hold'em res
 
 | Mode | Available now | Planned |
 | --- | --- | --- |
-| AI Training | Play heads-up against four opponents, review decisions, run equity experiments, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
+| AI Training | Play heads-up against five opponents, review decisions, run equity experiments, Kuhn CFR and PyTorch self-play | More diverse training opponents and broader evaluation |
 | Poker Night | Host approval, phone joining, buy-ins, stacks, pots, payouts and history | Account recovery and host transfer |
 | Hand Analysis | Manual entry, simulator imports, street replay, equity and policy comparisons and [on-device neural card recognition](docs/vision.md) | Broader testing across decks and phones |
 
 Live sessions are for table management. Strategy tools are reserved for simulated games and completed hands.
 
-[Development roadmap](docs/roadmap.md) · [Proposed architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md) · [Deployment tests](docs/deployment.md)
+[Development roadmap](docs/roadmap.md) · [Architecture](docs/architecture.md) · [Rules and replay contract](docs/engine.md) · [Deployment tests](docs/deployment.md)
+
+## Explore v1.0.0
+
+![PokerNight lobby with live table controls, practice and analysis](docs/screenshots/home.png)
+
+Follow the [local setup](docs/live.md), then open [Research](http://127.0.0.1:8000/#research) in the lobby. Each chart links to a study with reproducible commands or run details.
+
+| Question | Result |
+| --- | --- |
+| [Does adaptation help?](docs/adaptive.md) | The adaptive selector gained 155.2 big blinds per 100 hands over the original network on three benchmark opponents. The gain from history alone remains uncertain. |
+| [How accurate is sampled equity?](experiments/reference/README.md) | On one river, increasing the sample count from 32 to 2,048 reduced mean absolute error from 5.754 to 0.839 percentage points. |
+| [Can a camera read a whole hand?](docs/vision.md) | The neural pipeline read 46 of 144 synthetic scenes exactly. Review each detected card before saving. |
 
 ## Play against AI
 
