@@ -30,6 +30,7 @@ class PracticeResult(BaseModel):
 
 
 class NightResult(BaseModel):
+    usd: bool
     id: UUID
     title: str
     closed: datetime
@@ -101,7 +102,8 @@ def analytics_routes(url, identity):
             ).fetchall()
             nights = db.execute(
                 """
-                SELECT s.id,s.title,s.closed,(player->>'bought')::int AS bought,
+                SELECT s.id,s.title,s.closed,COALESCE((s.initial->>'usd')::boolean,false) AS usd,
+                       (player->>'bought')::int AS bought,
                        (player->>'cashed')::int AS cashed,(player->>'wins')::int AS wins
                 FROM memberships m JOIN sessions s ON s.id=m.session_id
                 CROSS JOIN LATERAL jsonb_array_elements(s.state->'players') player

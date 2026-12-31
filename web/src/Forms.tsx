@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { display, units } from "./amounts";
 import { X } from "lucide-react";
-import {
-  fmt,
-  key,
-  type Table,
-  type Operation,
-  type Create,
-  type Join,
-} from "./api";
+import { key, type Table, type Operation, type Create, type Join } from "./api";
 
 export type Modal =
   | "create"
@@ -43,12 +37,14 @@ function NumberField({
   name,
   title,
   value,
+  usd = false,
   min = 1,
   max = 1000000000,
 }: {
   name: string;
   title: string;
   value?: number;
+  usd?: boolean;
   min?: number;
   max?: number;
 }) {
@@ -58,11 +54,20 @@ function NumberField({
       <input
         name={name}
         type="number"
-        min={min}
-        max={max}
-        step="1"
-        inputMode="numeric"
-        defaultValue={value}
+        min={usd ? min / 100 : min}
+        max={usd ? max / 100 : max}
+        step={usd ? "0.01" : "1"}
+        inputMode={usd ? "decimal" : "numeric"}
+        defaultValue={
+          usd && value !== undefined ? (value / 100).toFixed(2) : value
+        }
+        onInput={(e) =>
+          e.currentTarget.setCustomValidity(
+            Number.isNaN(units(e.currentTarget.value, usd))
+              ? "Enter dollars with up to two decimal places."
+              : "",
+          )
+        }
         required={min > 0}
         placeholder="0"
       />
@@ -71,12 +76,19 @@ function NumberField({
 }
 function Payout({ table }: { table: Table }) {
   const ledger = table.ledger!;
+  const fmt = display(table.usd);
+  const suffix = table.usd ? "" : " chips";
   const [split, setSplit] = useState(false);
   const [paid, setPaid] = useState(0);
   return (
     <>
       <p>
-        Distribute <b>{fmt(ledger.pot)} chips</b> from hand {ledger.hands + 1}.
+        Distribute{" "}
+        <b>
+          {fmt(ledger.pot)}
+          {suffix}
+        </b>{" "}
+        from hand {ledger.hands + 1}.
       </p>
       <div className="segments">
         <button
@@ -103,7 +115,7 @@ function Payout({ table }: { table: Table }) {
           onInput={(e) =>
             setPaid(
               Array.from(e.currentTarget.querySelectorAll("input")).reduce(
-                (a, b) => a + Number(b.value),
+                (a, b) => a + (units(b.value, table.usd) || 0),
                 0,
               ),
             )
@@ -112,13 +124,17 @@ function Payout({ table }: { table: Table }) {
           {ledger.players.map((p) => (
             <NumberField
               key={p.id}
+              usd={table.usd}
               name={p.id}
-              title={p.name}
+              title={p.name + (table.usd ? " ($)" : "")}
               min={0}
               max={ledger.pot}
             />
           ))}
-          <small>{fmt(ledger.pot - paid)} chips remaining</small>
+          <small>
+            {fmt(ledger.pot - paid)}
+            {suffix} remaining
+          </small>
         </div>
       ) : (
         <Seats table={table} title="Winner" />
@@ -133,7 +149,7 @@ function Seats({ table, title }: { table: Table; title: string }) {
       <select name="player" required>
         {table.ledger!.players.map((p) => (
           <option value={p.id} key={p.id}>
-            {p.name} · {fmt(p.stack)}
+            {p.name} · {display(table.usd)(p.stack)}
           </option>
         ))}
       </select>
@@ -156,6 +172,8 @@ export function Form({
     dialog.current?.showModal();
   }, []);
   const ledger = table?.ledger;
+  const [cashMode, setCashMode] = useState(false);
+  const usd = kind === "create" ? cashMode : !!table?.usd;
   const playerField = (
     <label>
       Your name
@@ -172,12 +190,16 @@ export function Form({
     <div className="pair">
       <NumberField
         name="small"
-        title="Small blind"
+        usd={usd}
+        key={"small" + usd}
+        title={usd ? "Small blind ($)" : "Small blind"}
         value={ledger?.blinds.small ?? 1}
       />
       <NumberField
         name="big"
-        title="Big blind"
+        usd={usd}
+        key={"big" + usd}
+        title={usd ? "Big blind ($)" : "Big blind"}
         value={ledger?.blinds.big ?? 2}
       />
     </div>
@@ -197,10 +219,28 @@ export function Form({
             />
           </label>
           {playerField}
+          <div className="segments" role="group" aria-label="Table units">
+            <button
+              type="button"
+              aria-pressed={!usd}
+              onClick={() => setCashMode(false)}
+            >
+              Chips
+            </button>
+            <button
+              type="button"
+              aria-pressed={usd}
+              onClick={() => setCashMode(true)}
+            >
+              Dollars ($)
+            </button>
+          </div>
           <NumberField
             name="buy_in"
-            title="Starting chips per player"
-            value={200}
+            usd={usd}
+            key={String(usd)}
+            title={usd ? "Buy-in per player ($)" : "Starting chips per player"}
+            value={usd ? 10 : 200}
           />
           {blinds}
           <small>
@@ -267,7 +307,8 @@ export function Form({
           <Seats table={table!} title="Player" />
           <NumberField
             name="amount"
-            title="Chips"
+            title={usd ? "Amount ($)" : "Chips"}
+            usd={usd}
             value={kind === "buy" ? (table?.buy_in ?? undefined) : undefined}
           />
         </>
@@ -277,13 +318,15 @@ export function Form({
     const read = (k: string) => String(data.get(k) ?? "").trim();
     const name = read("name");
     const player = read("player");
-    const blinds = { small: Number(read("small")), big: Number(read("big")) };
+    const amount = (id: string) => units(read(id), usd);
+    const blinds = { small: amount("small"), big: amount("big") };
     switch (kind) {
       case "create":
         return submit({
           title: read("title"),
           name,
-          buy_in: Number(read("buy_in")),
+          usd,
+          buy_in: amount("buy_in"),
           blinds,
           key: createKey,
         });
@@ -301,11 +344,11 @@ export function Form({
           shares: player
             ? [{ player, amount: ledger!.pot }]
             : ledger!.players
-                .map((p) => ({ player: p.id, amount: Number(read(p.id)) }))
+                .map((p) => ({ player: p.id, amount: amount(p.id) }))
                 .filter((s) => s.amount > 0),
         });
       default:
-        return submit({ kind, player, amount: Number(read("amount")) });
+        return submit({ kind, player, amount: amount("amount") });
     }
   }
   return (

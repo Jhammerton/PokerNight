@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Coins, ChevronDown } from "lucide-react";
+import { display, units } from "./amounts";
 import { fmt } from "./api";
 import {
   colors,
@@ -17,21 +18,27 @@ const sample = colors.map((color, i) => ({
   value: [1, 5, 10, 25, 100, 500, 1000, 5000][i],
   stock: i === 0 ? 100 : i < 5 ? 50 : 0,
 }));
-function load() {
+function load(key: string, initial: Chip[]) {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
     if (Array.isArray(saved) && validSet(saved)) return saved as Chip[];
   } catch {
     /* Storage may be disabled. */
   }
-  return sample;
+  return initial;
 }
+const dollarSample = sample.map((c, i) => ({
+  ...c,
+  value: [1, 2, 5, 10, 25, 50, 100, 500][i],
+}));
 function Planner({
+  usd,
   seats,
   buyIn,
   small,
   big,
 }: {
+  usd: boolean;
   seats: number;
   buyIn: number;
   small: number;
@@ -40,7 +47,10 @@ function Planner({
   const [style, setStyle] = useState<Style>("Balanced");
   const [requested, setPlayers] = useState(2);
   const players = Math.max(requested, seats);
-  const [set, update] = useState(load);
+  const initial = usd ? dollarSample : sample;
+  const storageKey = usd ? key + ".usd" : key;
+  const money = display(usd);
+  const [set, update] = useState(() => load(storageKey, initial));
   const [note, notify] = useState("");
   const [extra, showExtra] = useState(() => set.slice(5).some((c) => c.stock));
   const valid = validSet(set);
@@ -49,14 +59,15 @@ function Planner({
       valid
         ? distribute(set, players, buyIn, small, big, style)
         : {
-            error:
-              "Enter a positive whole value and a count from 0 to 9,999 for each color.",
+            error: usd
+              ? "Enter at least $0.01 per chip, up to two decimal places and whole counts from 0 to 9,999."
+              : "Enter a positive whole value and a count from 0 to 9,999 for each color.",
           },
     [valid, set, players, buyIn, small, big, style],
   );
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify(set));
+      localStorage.setItem(storageKey, JSON.stringify(set));
       notify("Chip set saved on this device.");
     } catch {
       notify("Could not save on this device. You can still use the plan.");
@@ -102,7 +113,7 @@ function Planner({
           <small>Enter the full case. Use 0 for unused colors.</small>
           <div className="chipFields">
             <b>Color</b>
-            <b>Value</b>
+            <b>{usd ? "Value ($)" : "Value"}</b>
             <b>Count</b>
           </div>
           {set.slice(0, extra ? set.length : 5).map((c, i) => (
@@ -115,13 +126,24 @@ function Planner({
                     c.color + (field === "value" ? " value" : " count")
                   }
                   type="number"
-                  inputMode="numeric"
-                  min={field === "value" ? 1 : 0}
-                  max={field === "value" ? 1e9 : 9999}
-                  value={Number.isNaN(c[field]) ? "" : c[field]}
+                  inputMode={field === "value" && usd ? "decimal" : "numeric"}
+                  step={field === "value" && usd ? "0.01" : 1}
+                  min={field === "value" ? (usd ? 0.01 : 1) : 0}
+                  max={field === "value" ? (usd ? 1e7 : 1e9) : 9999}
+                  defaultValue={
+                    field === "value" && usd
+                      ? (c.value / 100).toFixed(2)
+                      : c[field]
+                  }
                   onChange={(e) => {
                     const next = set.slice();
-                    next[i] = { ...c, [field]: e.target.valueAsNumber };
+                    next[i] = {
+                      ...c,
+                      [field]:
+                        field === "value" && usd
+                          ? units(e.target.value, true)
+                          : e.target.valueAsNumber,
+                    };
                     update(next);
                     notify("");
                   }}
@@ -137,7 +159,7 @@ function Planner({
           </button>
           <small role="status">{note}</small>
         </details>
-        {set === sample && (
+        {set === initial && (
           <small>Sample 300-chip case. Adjust it to match yours.</small>
         )}
       </div>
@@ -146,7 +168,7 @@ function Planner({
           <>
             <h2>{fmt(plan.count)} chips per player</h2>
             <p>
-              Stack value {fmt(buyIn)} · Blinds {fmt(small)} / {fmt(big)}
+              Stack value {money(buyIn)} · Blinds {money(small)} / {money(big)}
             </p>
             <table aria-label="Starting chip distribution">
               <thead>
@@ -165,7 +187,7 @@ function Planner({
                         className="disc"
                         style={{ backgroundColor: c.color.toLowerCase() }}
                       />
-                      {c.color} · {fmt(c.value)}
+                      {c.color} · {money(c.value)}
                     </th>
                     <td>{c.each}</td>
                     <td>{fmt(c.total)}</td>

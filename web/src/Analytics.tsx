@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { display, signed } from "./amounts";
 import { delta, fmt, request } from "./api";
 import type { components } from "./schema";
 import { opponents } from "./Practice";
@@ -31,7 +32,16 @@ function Metrics({ items }: { items: Record<string, string | number> }) {
   );
 }
 
-function Trend({ gains, labels }: { gains: number[]; labels: string[] }) {
+function Trend({
+  gains,
+  labels,
+  usd = false,
+}: {
+  gains: number[];
+  labels: string[];
+  usd?: boolean;
+}) {
+  const delta = signed(usd);
   const [selected, select] = useState<number>();
   const index = Math.min(selected ?? gains.length, gains.length);
   const values = [0];
@@ -45,14 +55,16 @@ function Trend({ gains, labels }: { gains: number[]; labels: string[] }) {
   return (
     <div className="trend">
       <div className="row">
-        <h2>Cumulative chips</h2>
+        <h2>Cumulative {usd ? "USD" : "chips"}</h2>
         <strong>{delta(values[index])}</strong>
       </div>
       <svg
         viewBox="0 0 600 160"
         role="img"
         aria-label={
-          "Cumulative change from zero to " + delta(values.at(-1)!) + " chips"
+          "Cumulative change from zero to " +
+          delta(values.at(-1)!) +
+          (usd ? "" : " chips")
         }
       >
         <line
@@ -254,23 +266,43 @@ function Nights({ nights }: { nights: Report["nights"] }) {
         <p>Results appear here when your host closes a poker night.</p>
       </div>
     );
+  const chips = nights.filter((n) => !n.usd),
+    cash = nights.filter((n) => n.usd);
+  return (
+    <>
+      {cash.length > 0 && <NightGroup nights={cash} usd={true} />}
+      {chips.length > 0 && <NightGroup nights={chips} usd={false} />}
+    </>
+  );
+}
+
+function NightGroup({
+  nights,
+  usd,
+}: {
+  nights: Report["nights"];
+  usd: boolean;
+}) {
+  const fmt = display(usd),
+    delta = signed(usd);
   const gains = nights.map((n) => n.cashed - n.bought);
   return (
     <>
       <Metrics
         items={{
-          Sessions: nights.length,
-          "Net chips": delta(total(gains)),
+          [usd ? "Dollar sessions" : "Sessions"]: nights.length,
+          [usd ? "Net USD" : "Net chips"]: delta(total(gains)),
           "Bought in": fmt(total(nights.map((n) => n.bought))),
           "Cashed out": fmt(total(nights.map((n) => n.cashed))),
         }}
       />
       <Trend
         gains={gains}
+        usd={usd}
         labels={nights.map((n) => n.title + " · " + date(n.closed))}
       />
       <div className="panel">
-        <h2>Finished sessions</h2>
+        <h2>{usd ? "Finished dollar sessions" : "Finished sessions"}</h2>
         {[...nights].reverse().map((n) => (
           <a className="nightRow row" key={n.id} href={"#" + n.id}>
             <div>

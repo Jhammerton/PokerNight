@@ -4,6 +4,12 @@ Start a table, share its six-character code and approve people you recognize. Th
 
 <p><img src="screenshots/lobby.png" alt="Mobile lobby with host and join buttons" width="300"> <img src="screenshots/results.png" alt="Final standings and activity after correcting a payout" width="300"></p>
 
+## Play with cents
+
+Choose **Dollars ($)** when starting a new table. The defaults are a $0.10 buy-in and $0.01 / $0.02 blinds. Enter amounts in dollars with up to two decimal places. In **Plan starting chips**, open **Edit chip set** and use 0.10 for a ten-cent chip. Counts are always whole numbers. The browser saves a separate chip set for dollar tables.
+
+The table unit stays fixed. Existing tables keep their original whole chips. The API uses integer cents for every amount when `usd` is true, including buy-ins, blinds, transfers and payouts. For a linked hand review, enter amounts in cents (10 for $0.10). Analytics groups dollar and chip sessions separately.
+
 ## Plan starting chips
 
 After creating a table, open **Plan starting chips** under the table code. Select the total number of players including yourself (2 to 9). You can plan before everyone joins. The minimum rises as seats fill.

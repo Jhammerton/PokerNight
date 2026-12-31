@@ -369,7 +369,8 @@ export function Reviews({ page }: { page: string }) {
           />
           <small>
             Enter the actual cards and actions separately. We’ll check the
-            recorded pot against your replay.
+            recorded pot against your replay. For dollar tables, enter amounts
+            in cents (10 for $0.10).
           </small>
         </label>
       )}
