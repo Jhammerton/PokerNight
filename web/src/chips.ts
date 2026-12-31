@@ -37,20 +37,20 @@ function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }
 
-// Keep dollar chips in the 1-3 range when needed. Prefer at most one
-// five, but use a second when a single five would require too many ones.
-function cashPenalty(chips: Chip[], counts: number[]) {
-  let ones = 0,
-    fives = 0;
-  for (let i = 0; i < chips.length; i++) {
-    if (chips[i].value === 100) ones += counts[i];
-    if (chips[i].value === 500) fives += counts[i];
+// Cap each stocked color by every cheaper color, including any that
+// cannot supply even one chip per seat. Zero is allowed at the high end.
+function stackLimits(set: Chip[], players: number) {
+  const chips = set
+    .filter((c) => c.stock > 0)
+    .map((c) => ({ ...c, stock: Math.floor(c.stock / players) }))
+    .sort((a, b) => a.value - b.value);
+  for (const chip of chips) {
+    for (const lower of chips) {
+      if (lower.value >= chip.value) break;
+      chip.stock = Math.min(chip.stock, Math.max(0, lower.stock - 1));
+    }
   }
-  return (
-    Math.max(0, ones - 3) * 3 +
-    Math.max(0, fives - 1) * 2 +
-    (fives > 1 && !ones ? 1 : 0)
-  );
+  return chips.filter((c) => c.stock > 0).reverse();
 }
 
 // Search large denominations first. Suffix capacity and divisibility rule
@@ -82,7 +82,13 @@ function search(
     if (--budget.left < 0 || score >= cost || left > capacity[i]) return;
     if (i === n) {
       if (left !== 0) return;
-      if (usd) score += weight * cashPenalty(chips, counts);
+      if (usd) {
+        const ones = chips.reduce(
+          (sum, c, j) => sum + (c.value === 100 ? counts[j] : 0),
+          0,
+        );
+        score += weight * Math.max(0, ones - 3);
+      }
       if (score < cost && (!accept || accept(counts, score))) {
         best = counts.slice();
         cost = score;
@@ -91,8 +97,17 @@ function search(
     }
     if (left % divisor[i]) return;
     const { stock, value } = chips[i];
-    const low = Math.max(0, Math.ceil((left - capacity[i + 1]) / value));
+    let low = Math.max(0, Math.ceil((left - capacity[i + 1]) / value));
+    // The stack search visits larger chips first. Blind payments are subsets
+    // of a legal stack, so they do not have to follow its quantity rule.
+    if (accept) {
+      for (let j = 0; j < i; j++) {
+        if (chips[j].value > value && counts[j] > 0)
+          low = Math.max(low, counts[j] + 1);
+      }
+    }
     const high = Math.min(stock, Math.floor(left / value));
+    if (low > high) return;
     const ideal = preferred[i] ?? 0;
     const pivot =
       style === "Compact"
@@ -104,12 +119,11 @@ function search(
       for (const k of d ? [pivot - d, pivot + d] : [pivot]) {
         if (k < low || k > high) continue;
         counts[i] = k;
-        // Compact keeps enough change for betting before minimizing bulk.
+        // Compact minimizes bulk among stacks that meet the same constraints.
         // Balanced targets a descending mix. Deep maximizes physical chips.
-        const shortfall = Math.max(0, ideal - k);
         const penalty =
           style === "Compact"
-            ? k + shortfall ** 2
+            ? k
             : style === "Deep"
               ? stock - k
               : (k - ideal) ** 2;
@@ -131,12 +145,10 @@ export function distribute(
   style: Style = "Balanced",
   usd = false,
 ) {
-  const chips = set
-    .map((c) => ({ ...c, stock: Math.floor(c.stock / players) }))
-    .filter((c) => c.stock && c.value <= buyIn)
-    .sort((a, b) => b.value - a.value);
+  const chips = stackLimits(set, players);
+  const maximum = chips.reduce((sum, c) => sum + c.stock * c.value, 0);
   // Favor change for the blinds and progressively fewer large chips.
-  const preferred = style === "Compact" ? [11, 10, 5] : [12, 9, 6, 4];
+  const preferred = [14, 8, 6, 4];
   const goals = chips.map((c, i) =>
     Math.min(c.stock, preferred[chips.length - i - 1] ?? 0),
   );
@@ -166,10 +178,11 @@ export function distribute(
   const counts = payable ?? fallback;
   if (!counts)
     return {
+      maximum,
       error:
         budget.left <= 0
           ? "This set is too complex to search. Try fewer denominations."
-          : "No identical stacks fit this buy-in. Check counts and values, or try fewer players.",
+          : "No identical stacks fit this buy-in with fewer chips at each higher value.",
     };
   const stacks = chips
     .map((c, i) => ({ ...c, stock: counts[i] }))
@@ -187,13 +200,8 @@ export function distribute(
       };
     });
 
-  const otherValue = chips
-    .filter((c) => c.value !== 100)
-    .reduce((sum, c) => sum + c.stock * c.value, 0);
-  const minimumOnes = Math.max(0, Math.ceil((buyIn - otherValue) / 100));
   return {
     rows,
-    minimumOnes,
     change,
     count: counts.reduce((a, b) => a + b, 0),
   };
