@@ -54,19 +54,6 @@ function Planner({
   const [note, notify] = useState("");
   const [extra, showExtra] = useState(() => set.slice(5).some((c) => c.stock));
   const valid = validSet(set);
-  const fiveIndex = set.findIndex((c) => c.value === 500);
-  const five = set[fiveIndex];
-  const fiveOptions =
-    usd &&
-    buyIn >= 500 &&
-    five &&
-    set.filter((c) => c.value === 500).length === 1;
-  function countFives(stock: number) {
-    const next = set.slice();
-    next[fiveIndex] = { ...five, stock };
-    update(next);
-    notify("");
-  }
   const plan = useMemo(
     () =>
       valid
@@ -118,31 +105,9 @@ function Planner({
           ))}
         </div>
         <small>{styles[style]}</small>
-        {fiveOptions && (
-          <label className="fiveCount">
-            {five.color} $5 chips in your case
-            <select
-              value={five.stock}
-              onChange={(e) => countFives(Number(e.target.value))}
-            >
-              <option value={0}>None</option>
-              <option value={players}>{players} total (1 per player)</option>
-              <option value={2 * players}>
-                {2 * players} total (2 per player)
-              </option>
-              {![0, players, 2 * players].includes(five.stock) && (
-                <option value={five.stock}>
-                  {Number.isNaN(five.stock)
-                    ? "Enter count"
-                    : fmt(five.stock) + " total"}
-                </option>
-              )}
-            </select>
-            <small>
-              Only include chips you have. Edit the full set for other counts.
-            </small>
-          </label>
-        )}
+        <small className="mixNote">
+          Each higher value gets fewer chips. Set unused colors to 0.
+        </small>
         <details className="inventory">
           <summary>
             Edit chip set ·{" "}
@@ -211,7 +176,7 @@ function Planner({
         )}
       </div>
       <div aria-live="polite">
-        {plan.rows ? (
+        {"rows" in plan && plan.rows ? (
           <>
             <h2>{fmt(plan.count)} chips per player</h2>
             <p>
@@ -251,15 +216,6 @@ function Planner({
                 </tr>
               </tfoot>
             </table>
-            {usd && plan.minimumOnes > 3 && (
-              <small className="mixNote">
-                With this set each player needs at least {plan.minimumOnes} x
-                $1.
-                {fiveOptions &&
-                  five.stock < players * 2 &&
-                  " If you have more $5 chips, include them above to reduce the number of $1 chips."}
-              </small>
-            )}
             {!plan.change && (
               <p role="alert">
                 You may need change to post the blinds. Include more low-value
@@ -272,7 +228,20 @@ function Planner({
             </small>
           </>
         ) : (
-          <p role="alert">{plan.error}</p>
+          <p role="alert">
+            {plan.error}{" "}
+            {"maximum" in plan &&
+              plan.maximum !== undefined &&
+              (plan.maximum > 0 && plan.maximum < buyIn ? (
+                <>
+                  The most you can give each of {players} players is{" "}
+                  {money(plan.maximum)}. Add more low-value chips or start a
+                  table with that buy-in.
+                </>
+              ) : (
+                <>Check your chip counts or try fewer players.</>
+              ))}
+          </p>
         )}
       </div>
     </div>
