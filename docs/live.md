@@ -10,7 +10,9 @@ After creating a table, open **Plan starting chips** under the table code. Selec
 
 Open **Edit chip set** and enter each color's value in table units and its count in your full case. Set unused colors to zero. **Save chip set** remembers the inventory in this browser for future games. The headcount resets on reload.
 
-For [six players with the sample case](screenshots/chip-plan.png), a 200 buy-in and 1/2 blinds, give each person 10 white ones, 8 red fives, 5 blue tens and 4 green twenty-fives. Pull 60 white, 48 red, 30 blue and 24 green chips. That leaves 138 chips in the bank.
+Choose **Compact** for fewer chips, **Balanced** for the default mix or **Deep** for more physical chips at the same buy-in. All three favor stacks that can post either blind without change. Limited inventory can produce the same count for multiple styles. With six players, the sample case, a 200 buy-in and 1/2 blinds, the three styles give 11, 27 and 33 chips per player respectively.
+
+For [six players with the sample case](screenshots/chip-plan.png), a 200 buy-in and 1/2 blinds, **Balanced** gives each person 10 white ones, 8 red fives, 5 blue tens and 4 green twenty-fives. Pull 60 white, 48 red, 30 blue and 24 green chips. That leaves 138 chips in the bank.
 
 Each color's limit is its count divided by the player count, rounded down. The planner searches for an exact buy-in within those limits, favoring a mix with extra small chips. It checks whether a player can post each blind separately and warns if change may be needed. The search has a work limit for large custom sets. The planner only describes starting stacks. It never seats players, changes the ledger or tracks physical chips after play begins.
 

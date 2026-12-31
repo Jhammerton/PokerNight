@@ -9,15 +9,40 @@ test("equal stacks respect limited inventory, exact values and blinds", () => {
       { color: "Blue", value: 7, stock: 18 },
     ];
     for (let target = 1; target <= 60; target++) {
-      let possible = false;
+      const all: number[] = [];
+      const payable: number[] = [];
       for (let a = 0; a * players <= 27; a++)
         for (let b = 0; b * players <= 38; b++) {
           const c = (target - a - 5 * b) / 7;
-          if (Number.isInteger(c) && c >= 0 && c * players <= 18)
-            possible = true;
+          if (Number.isInteger(c) && c >= 0 && c * players <= 18) {
+            all.push(a + b + c);
+            if (a >= 2) payable.push(a + b + c);
+          }
         }
       const { rows } = distribute(set, players, target, 1, 2);
-      expect(Boolean(rows)).toBe(possible);
+      expect(Boolean(rows)).toBe(all.length > 0);
+      const choices = payable.length ? payable : all;
+      for (const style of ["Compact", "Deep"] as const) {
+        const plan = distribute(set, players, target, 1, 2, style);
+        expect(plan.count).toBe(
+          !choices.length
+            ? undefined
+            : style === "Compact"
+              ? Math.min(...choices)
+              : Math.max(...choices),
+        );
+        if (plan.rows) {
+          expect(plan.change).toBe(payable.length > 0);
+          expect(plan.rows.reduce((s, r) => s + r.value * r.each, 0)).toBe(
+            target,
+          );
+          expect(
+            plan.rows.every(
+              (r) => r.bank >= 0 && r.bank + r.each * players === r.stock,
+            ),
+          ).toBe(true);
+        }
+      }
       if (rows) {
         expect(rows.reduce((sum, r) => sum + r.each * r.value, 0)).toBe(target);
         expect(
@@ -59,6 +84,17 @@ test("host plans six stacks and reuses a custom case without changing the ledger
     fullPage: true,
   });
   await page.setViewportSize({ width: 320, height: 750 });
+  for (const [name, count] of [
+    ["Compact", "11"],
+    ["Deep", "33"],
+    ["Balanced", "27"],
+  ]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(count + " chips per player")).toBeVisible();
+    await expect(page.getByText(/Stack value 200/)).toBeVisible();
+  }
   await page.getByText("Edit chip set", { exact: false }).click();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

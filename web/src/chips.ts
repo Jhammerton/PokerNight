@@ -8,6 +8,12 @@ export const colors = [
   "Yellow",
   "Orange",
 ];
+export const styles = {
+  Compact: "Fewer chips for quick setup.",
+  Balanced: "A practical mix of small and large chips.",
+  Deep: "More chips for frequent betting.",
+};
+export type Style = keyof typeof styles;
 export type Chip = { color: string; value: number; stock: number };
 
 export function validSet(set: Chip[]) {
@@ -38,6 +44,8 @@ function search(
   target: number,
   preferred: number[],
   budget: { left: number },
+  style: Style = "Balanced",
+  accept?: (counts: number[], score: number) => boolean,
 ) {
   const n = chips.length;
   const capacity = Array(n + 1).fill(0),
@@ -53,7 +61,7 @@ function search(
   function visit(i: number, left: number, score: number) {
     if (--budget.left < 0 || score >= cost || left > capacity[i]) return;
     if (i === n) {
-      if (left === 0) {
+      if (left === 0 && (!accept || accept(counts, score))) {
         best = counts.slice();
         cost = score;
       }
@@ -64,13 +72,25 @@ function search(
     const low = Math.max(0, Math.ceil((left - capacity[i + 1]) / value));
     const high = Math.min(stock, Math.floor(left / value));
     const ideal = preferred[i] ?? 0;
-    const pivot = Math.min(high, Math.max(low, ideal));
+    const pivot =
+      style === "Compact"
+        ? high
+        : style === "Deep"
+          ? low
+          : Math.min(high, Math.max(low, ideal));
     for (let d = 0; d <= Math.max(pivot - low, high - pivot); d++) {
       for (const k of d ? [pivot - d, pivot + d] : [pivot]) {
         if (k < low || k > high) continue;
         counts[i] = k;
-        visit(i + 1, left - k * value, score + (k - ideal) ** 2);
-        if (budget.left <= 0 || cost === 0) return;
+        // Minimize issued chips, unused chips, or distance from the usual mix.
+        const penalty =
+          style === "Compact"
+            ? k
+            : style === "Deep"
+              ? stock - k
+              : (k - ideal) ** 2;
+        visit(i + 1, left - k * value, score + penalty);
+        if (budget.left <= 0 || cost === 0 || (!accept && best)) return;
       }
     }
   }
@@ -84,6 +104,7 @@ export function distribute(
   buyIn: number,
   small: number,
   big: number,
+  style: Style = "Balanced",
 ) {
   const chips = set
     .map((c) => ({ ...c, stock: Math.floor(c.stock / players) }))
@@ -94,7 +115,28 @@ export function distribute(
     Math.min(c.stock, [10, 8, 5, 4][chips.length - i - 1] ?? 0),
   );
   const budget = { left: 150000 };
-  const counts = search(chips, buyIn, goals, budget);
+  // Keep an exact fallback when no stack can post both blinds separately.
+  // Share the work limit across all change checks for custom inventories.
+  let fallback: number[] | undefined;
+  let fallbackCost = Infinity;
+  const payable = search(
+    chips,
+    buyIn,
+    goals,
+    budget,
+    style,
+    (candidate, score) => {
+      if (score < fallbackCost) {
+        fallback = candidate.slice();
+        fallbackCost = score;
+      }
+      const stacks = chips
+        .map((c, i) => ({ ...c, stock: candidate[i] }))
+        .filter((c) => c.stock);
+      return [small, big].every((blind) => search(stacks, blind, [], budget));
+    },
+  );
+  const counts = payable ?? fallback;
   if (!counts)
     return {
       error:
@@ -105,9 +147,7 @@ export function distribute(
   const stacks = chips
     .map((c, i) => ({ ...c, stock: counts[i] }))
     .filter((c) => c.stock);
-  const change = [small, big].every((blind) =>
-    search(stacks, blind, [], { left: 10000 }),
-  );
+  const change = Boolean(payable);
   const rows = set
     .filter((c) => c.stock)
     .map((c) => {
