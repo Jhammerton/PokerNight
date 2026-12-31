@@ -37,30 +37,20 @@ function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }
 
-// Compare quantities by value, combining colors with the same denomination.
-// Prefer a descending mix. When exact change prevents that, favor a clear
-// lead for the smallest chip and minimize the largest jump in quantity.
-function orderPenalty(chips: Chip[], counts: number[]) {
-  let peak = 0,
-    jump = 0,
-    group = 0;
+// Keep dollar chips in the 1-3 range when needed. Prefer at most one
+// five, but use a second when a single five would require too many ones.
+function cashPenalty(chips: Chip[], counts: number[]) {
+  let ones = 0,
+    fives = 0;
   for (let i = 0; i < chips.length; i++) {
-    group += counts[i];
-    if (chips[i].value === chips[i + 1]?.value) continue;
-    jump = Math.max(jump, peak - group);
-    if (i === chips.length - 1) {
-      if (!jump) return group > peak ? 0 : 1;
-      const limit = chips.reduce((sum, c) => sum + c.stock, 0);
-      return (
-        2 +
-        jump +
-        (group > peak ? 0 : group === peak ? limit + 1 : 2 * (limit + 1))
-      );
-    }
-    peak = Math.max(peak, group);
-    group = 0;
+    if (chips[i].value === 100) ones += counts[i];
+    if (chips[i].value === 500) fives += counts[i];
   }
-  return 0;
+  return (
+    Math.max(0, ones - 3) * 3 +
+    Math.max(0, fives - 1) * 2 +
+    (fives > 1 && !ones ? 1 : 0)
+  );
 }
 
 // Search large denominations first. Suffix capacity and divisibility rule
@@ -71,6 +61,7 @@ function search(
   preferred: number[],
   budget: { left: number },
   style: Style = "Balanced",
+  usd = false,
   accept?: (counts: number[], score: number) => boolean,
 ) {
   const n = chips.length;
@@ -81,13 +72,9 @@ function search(
     capacity[i] = capacity[i + 1] + stock * value;
     divisor[i] = gcd(divisor[i + 1], value);
   }
-  // One ordering step outweighs every possible style penalty combined.
+  // Keep currency preferences ahead of the size tiebreaker.
   const weight =
-    1 +
-    chips.reduce(
-      (sum, c) => sum + (style === "Balanced" ? c.stock ** 2 : c.stock),
-      0,
-    );
+    1 + chips.reduce((sum, c) => sum + (c.stock ** 2 + c.stock + 200), 0);
   const counts = Array<number>(n).fill(0);
   let best: number[] | undefined,
     cost = Infinity;
@@ -95,7 +82,7 @@ function search(
     if (--budget.left < 0 || score >= cost || left > capacity[i]) return;
     if (i === n) {
       if (left !== 0) return;
-      if (accept) score += weight * orderPenalty(chips, counts);
+      if (usd) score += weight * cashPenalty(chips, counts);
       if (score < cost && (!accept || accept(counts, score))) {
         best = counts.slice();
         cost = score;
@@ -117,10 +104,12 @@ function search(
       for (const k of d ? [pivot - d, pivot + d] : [pivot]) {
         if (k < low || k > high) continue;
         counts[i] = k;
-        // Minimize issued chips, unused chips, or distance from the usual mix.
+        // Compact keeps enough change for betting before minimizing bulk.
+        // Balanced targets a descending mix. Deep maximizes physical chips.
+        const shortfall = Math.max(0, ideal - k);
         const penalty =
           style === "Compact"
-            ? k
+            ? k + shortfall ** 2
             : style === "Deep"
               ? stock - k
               : (k - ideal) ** 2;
@@ -140,14 +129,16 @@ export function distribute(
   small: number,
   big: number,
   style: Style = "Balanced",
+  usd = false,
 ) {
   const chips = set
     .map((c) => ({ ...c, stock: Math.floor(c.stock / players) }))
     .filter((c) => c.stock && c.value <= buyIn)
     .sort((a, b) => b.value - a.value);
   // Favor change for the blinds and progressively fewer large chips.
+  const preferred = style === "Compact" ? [11, 10, 5] : [12, 9, 6, 4];
   const goals = chips.map((c, i) =>
-    Math.min(c.stock, [10, 8, 5, 4][chips.length - i - 1] ?? 0),
+    Math.min(c.stock, preferred[chips.length - i - 1] ?? 0),
   );
   const budget = { left: 150000 };
   // Keep an exact fallback when no stack can post both blinds separately.
@@ -160,6 +151,7 @@ export function distribute(
     goals,
     budget,
     style,
+    usd,
     (candidate, score) => {
       if (score < fallbackCost) {
         fallback = candidate.slice();
@@ -194,6 +186,15 @@ export function distribute(
         bank: c.stock - each * players,
       };
     });
-  const ordered = orderPenalty(chips, counts) <= 1;
-  return { rows, ordered, change, count: counts.reduce((a, b) => a + b, 0) };
+
+  const otherValue = chips
+    .filter((c) => c.value !== 100)
+    .reduce((sum, c) => sum + c.stock * c.value, 0);
+  const minimumOnes = Math.max(0, Math.ceil((buyIn - otherValue) / 100));
+  return {
+    rows,
+    minimumOnes,
+    change,
+    count: counts.reduce((a, b) => a + b, 0),
+  };
 }

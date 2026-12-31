@@ -1,25 +1,43 @@
 import { test, expect } from "@playwright/test";
 import { distribute } from "../src/chips";
 
-test("four $20 stacks favor nickels with the host's 250-chip case", () => {
-  const set = [5, 10, 25, 50, 100].map((value, i) => ({
-    value,
-    stock: 50,
-    color: ["White", "Red", "Blue", "Green", "Black"][i],
-  }));
-  for (const style of ["Compact", "Balanced", "Deep"] as const) {
-    const plan = distribute([...set].reverse(), 4, 2000, 5, 10, style);
-    const [white, red, ...others] = plan.rows!.slice().reverse();
-    expect(white.each).toBe(12);
-    expect(red.each).toBe(9);
-    expect(others.every((r) => r.each < white.each)).toBe(true);
-    expect(plan.rows!.reduce((sum, r) => sum + r.value * r.each, 0)).toBe(2000);
-    expect(
-      plan.rows!.every((r) => r.bank === 50 - 4 * r.each && r.bank >= 0),
-    ).toBe(true);
-    expect(plan.change).toBe(true);
-    expect(plan.ordered).toBe(false);
-    expect(plan.count).toBe(52);
+test("four $20 stacks use the fewest necessary ones and favor small chips", () => {
+  for (const [fives, ones, counts] of [
+    [0, 10, [52, 53, 55]],
+    [1, 5, [48, 49, 51]],
+    [2, 3, [38, 41, 46]],
+  ] as const) {
+    const set = [5, 10, 25, 50, 100, 500]
+      .map((value, i) => ({
+        value,
+        stock: i === 5 ? 4 * fives : 50,
+        color: String(i),
+      }))
+      .reverse();
+    for (const [i, style] of (
+      ["Compact", "Balanced", "Deep"] as const
+    ).entries()) {
+      const plan = distribute(set, 4, 2000, 5, 10, style, true);
+      expect(plan.count).toBe(counts[i]);
+      const rows = plan.rows!;
+      expect(rows.reduce((s, r) => s + r.value * r.each, 0)).toBe(2000);
+      expect(
+        rows.every((r) => r.bank >= 0 && r.bank + 4 * r.each === r.stock),
+      ).toBe(true);
+      expect(rows.find((r) => r.value === 100)!.each).toBe(
+        fives === 2 && style === "Deep" ? 1 : ones,
+      );
+      expect(rows.find((r) => r.value === 500)?.each ?? 0).toBe(fives);
+      expect(rows.filter((r) => r.value <= 10).every((r) => r.each >= 9)).toBe(
+        true,
+      );
+      expect(plan.change).toBe(true);
+    }
+    if (fives === 1) {
+      set.find((c) => c.value === 50)!.stock = 60;
+      const plan = distribute(set, 4, 2000, 5, 10, "Balanced", true);
+      expect(plan.rows!.find((r) => r.value === 100)!.each).toBe(3);
+    }
   }
 });
 
@@ -33,8 +51,6 @@ test("equal stacks respect limited inventory, exact values and blinds", () => {
     for (let target = 1; target <= 60; target++) {
       const all: number[] = [];
       const payable: number[] = [];
-      const descending: number[] = [];
-      const leading: number[] = [];
       for (let a = 0; a * players <= 27; a++)
         for (let b = 0; b * players <= 38; b++) {
           const c = (target - a - 5 * b) / 7;
@@ -42,23 +58,18 @@ test("equal stacks respect limited inventory, exact values and blinds", () => {
             all.push(a + b + c);
             if (a >= 2) {
               payable.push(a + b + c);
-              if (a >= b && b >= c) descending.push(a + b + c);
-              if (a > b && b >= c) leading.push(a + b + c);
             }
           }
         }
       const { rows } = distribute(set, players, target, 1, 2);
       expect(Boolean(rows)).toBe(all.length > 0);
-      const choices = leading.length ? leading : descending;
+      const choices = payable.length ? payable : all;
       for (const style of ["Compact", "Deep"] as const) {
         const plan = distribute(set, players, target, 1, 2, style);
-        if (choices.length)
-          expect(plan.count).toBe(
-            style === "Compact" ? Math.min(...choices) : Math.max(...choices),
-          );
+        if (choices.length && style === "Deep")
+          expect(plan.count).toBe(Math.max(...choices));
         expect(!!plan.rows).toBe(!!all.length);
         if (plan.rows) {
-          if (descending.length) expect(plan.ordered).toBe(true);
           expect(plan.change).toBe(payable.length > 0);
           expect(plan.rows.reduce((s, r) => s + r.value * r.each, 0)).toBe(
             target,
@@ -115,19 +126,31 @@ test("compact favors small chips in a four-player dollar game", async ({
   })) {
     await page.getByLabel(color + " value").fill(value);
   }
-  await expect(page.locator(".chipBody tbody td:nth-child(2)")).toHaveText([
-    "12",
-    "9",
-    "10",
-    "10",
-    "11",
+  await expect(page.locator(".chipBody thead th")).toHaveText([
+    "Chip",
+    "Each",
+    "Total needed",
+    "Remaining",
   ]);
+  const each = page.locator(".chipBody tbody td:nth-child(2)");
+  await expect(each).toHaveText(["10", "10", "10", "12", "10"]);
+  await expect(page.getByText(/at least 10/)).toBeVisible();
+  const fives = page.getByRole("combobox", { name: /Orange/ });
+  await fives.selectOption("4");
+  await expect(each).toHaveText(["10", "10", "10", "12", "5", "1"]);
+  await expect(page.getByText(/at least 5/)).toBeVisible();
+  await fives.selectOption("8");
+  await click("Balanced");
+  await expect(each).toHaveText(["12", "9", "8", "7", "3", "2"]);
   await expect(page.locator(".chipBody tfoot td")).toHaveText([
-    "52",
-    "208",
-    "42",
+    "41",
+    "164",
+    "94",
   ]);
-  await expect(page.getByText(/some larger chips/)).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 760 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page
     .locator(".chipPlanner")
@@ -161,7 +184,7 @@ test("host plans six stacks and reuses a custom case without changing the ledger
   });
   await page.setViewportSize({ width: 320, height: 750 });
   for (const [name, count] of [
-    ["Compact", "14"],
+    ["Compact", "24"],
     ["Deep", "33"],
     ["Balanced", "27"],
   ]) {

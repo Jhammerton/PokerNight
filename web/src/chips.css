@@ -64,6 +64,16 @@
   background: var(--green);
   color: white;
 }
+.fiveCount {
+  display: block;
+  margin: 14px 0 4px;
+}
+.fiveCount small {
+  font-weight: 400;
+}
+.chipBody thead th {
+  vertical-align: bottom;
+}
 .mixNote {
   margin-bottom: 10px;
   font-weight: 600;
