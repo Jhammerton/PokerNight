@@ -30,6 +30,7 @@ import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
 import { Analytics } from "./Analytics";
+import { Research } from "./Research";
 import { Practice } from "./Practice";
 import { Reviews } from "./Reviews";
 import { Form, type Modal } from "./Forms";
@@ -66,11 +67,11 @@ function Lobby({
     <>
       <section className="hero felt">
         <div>
-          <div className="eyebrow">Home game manager</div>
-          <h1>Poker Night</h1>
+          <div className="eyebrow">Texas Hold'em</div>
+          <h1>Game night</h1>
           <p>
-            Track buy-ins, pots and payouts. <br />
-            Keep everyone at the table in sync.
+            Host a table with friends. Track buy-ins, <br /> pots and payouts
+            from every phone.
           </p>
           <div className="actions">
             <button
@@ -93,36 +94,44 @@ function Lobby({
         </div>
         <Art />
       </section>
-      <a className="panel sessionLink reviewLink" href="#practice">
-        <div className="tile">
-          <Spade fill="currentColor" />
-        </div>
-        <div className="grow">
-          <b>Play against AI</b>
-          <small>Heads-up practice and decision review</small>
-        </div>
-        <ArrowRight />
-      </a>
-      <a className="panel sessionLink reviewLink" href="#analytics">
-        <div className="tile">
-          <ChartColumn />
-        </div>
-        <div className="grow">
-          <b>Player analytics</b>
-          <small>Track practice results and finished poker nights.</small>
-        </div>
-        <ArrowRight />
-      </a>
-      <a className="panel sessionLink reviewLink" href="#review">
-        <div className="tile">
-          <ChartNoAxesCombined />
-        </div>
-        <div className="grow">
-          <b>Hand analysis</b>
-          <small>Replay a completed hand and explore your decisions.</small>
-        </div>
-        <ArrowRight />
-      </a>
+      <div className="sectionTitle">
+        <h2>Practice &amp; review</h2>
+        <a className="studyLink" href="#research">
+          Research <ArrowRight size={16} />
+        </a>
+      </div>
+      <nav className="modes" aria-label="Practice and review">
+        <a className="panel sessionLink" href="#practice">
+          <div className="tile">
+            <Spade fill="currentColor" />
+          </div>
+          <div className="grow">
+            <b>Play against AI</b>
+            <small>Face five opponents in heads-up play.</small>
+          </div>
+          <ArrowRight />
+        </a>
+        <a className="panel sessionLink" href="#analytics">
+          <div className="tile">
+            <ChartColumn />
+          </div>
+          <div className="grow">
+            <b>Player analytics</b>
+            <small>See trends across hands and sessions.</small>
+          </div>
+          <ArrowRight />
+        </a>
+        <a className="panel sessionLink" href="#review">
+          <div className="tile">
+            <ChartNoAxesCombined />
+          </div>
+          <div className="grow">
+            <b>Hand analysis</b>
+            <small>Replay a hand and check your equity.</small>
+          </div>
+          <ArrowRight />
+        </a>
+      </nav>
       <section>
         <div className="sectionTitle">
           <h2>Your sessions</h2>
@@ -453,6 +462,7 @@ function Live({
 function App() {
   const [page, setPage] = useState(location.hash.slice(1));
   const reviewing =
+    page === "research" ||
     page === "analytics" ||
     page === "practice" ||
     page === "review" ||
@@ -610,7 +620,9 @@ function App() {
             Unable to sync. Changes are paused until you reconnect.
           </p>
         )}
-        {page === "analytics" ? (
+        {page === "research" ? (
+          <Research />
+        ) : page === "analytics" ? (
           online && <Analytics />
         ) : page === "practice" ? (
           online && <Practice />
@@ -642,7 +654,7 @@ function App() {
       </main>
       {!page && (
         <footer className="wrap">
-          <LayoutGrid size={15} /> PokerNight <span>·</span> Table manager
+          <LayoutGrid size={15} /> PokerNight <span>·</span> v1.0.0
         </footer>
       )}
     </>
