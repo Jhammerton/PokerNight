@@ -54,16 +54,29 @@ function Planner({
   const [note, notify] = useState("");
   const [extra, showExtra] = useState(() => set.slice(5).some((c) => c.stock));
   const valid = validSet(set);
+  const fiveIndex = set.findIndex((c) => c.value === 500);
+  const five = set[fiveIndex];
+  const fiveOptions =
+    usd &&
+    buyIn >= 500 &&
+    five &&
+    set.filter((c) => c.value === 500).length === 1;
+  function countFives(stock: number) {
+    const next = set.slice();
+    next[fiveIndex] = { ...five, stock };
+    update(next);
+    notify("");
+  }
   const plan = useMemo(
     () =>
       valid
-        ? distribute(set, players, buyIn, small, big, style)
+        ? distribute(set, players, buyIn, small, big, style, usd)
         : {
             error: usd
               ? "Enter at least $0.01 per chip, up to two decimal places and whole counts from 0 to 9,999."
               : "Enter a positive whole value and a count from 0 to 9,999 for each color.",
           },
-    [valid, set, players, buyIn, small, big, style],
+    [valid, set, players, buyIn, small, big, style, usd],
   );
   function save() {
     try {
@@ -105,6 +118,31 @@ function Planner({
           ))}
         </div>
         <small>{styles[style]}</small>
+        {fiveOptions && (
+          <label className="fiveCount">
+            {five.color} $5 chips in your case
+            <select
+              value={five.stock}
+              onChange={(e) => countFives(Number(e.target.value))}
+            >
+              <option value={0}>None</option>
+              <option value={players}>{players} total (1 per player)</option>
+              <option value={2 * players}>
+                {2 * players} total (2 per player)
+              </option>
+              {![0, players, 2 * players].includes(five.stock) && (
+                <option value={five.stock}>
+                  {Number.isNaN(five.stock)
+                    ? "Enter count"
+                    : fmt(five.stock) + " total"}
+                </option>
+              )}
+            </select>
+            <small>
+              Only include chips you have. Edit the full set for other counts.
+            </small>
+          </label>
+        )}
         <details className="inventory">
           <summary>
             Edit chip set ·{" "}
@@ -130,10 +168,19 @@ function Planner({
                   step={field === "value" && usd ? "0.01" : 1}
                   min={field === "value" ? (usd ? 0.01 : 1) : 0}
                   max={field === "value" ? (usd ? 1e7 : 1e9) : 9999}
+                  value={
+                    field === "stock"
+                      ? Number.isNaN(c.stock)
+                        ? ""
+                        : c.stock
+                      : undefined
+                  }
                   defaultValue={
-                    field === "value" && usd
-                      ? (c.value / 100).toFixed(2)
-                      : c[field]
+                    field === "stock"
+                      ? undefined
+                      : usd
+                        ? (c.value / 100).toFixed(2)
+                        : c.value
                   }
                   onChange={(e) => {
                     const next = set.slice();
@@ -175,8 +222,8 @@ function Planner({
                 <tr>
                   <th>Chip</th>
                   <th>Each</th>
-                  <th>Pull</th>
-                  <th>Bank</th>
+                  <th>Total needed</th>
+                  <th>Remaining</th>
                 </tr>
               </thead>
               <tbody>
@@ -204,10 +251,13 @@ function Planner({
                 </tr>
               </tfoot>
             </table>
-            {!plan.ordered && (
+            {usd && plan.minimumOnes > 3 && (
               <small className="mixNote">
-                To match the buy-in with this set, some larger chips outnumber
-                smaller ones.
+                With this set each player needs at least {plan.minimumOnes} x
+                $1.
+                {fiveOptions &&
+                  five.stock < players * 2 &&
+                  " If you have more $5 chips, include them above to reduce the number of $1 chips."}
               </small>
             )}
             {!plan.change && (
@@ -217,8 +267,8 @@ function Planner({
               </p>
             )}
             <small>
-              Make {players} identical stacks. Keep the bank for change and
-              rebuys. Planning leaves balances unchanged.
+              Make {players} identical stacks. Keep the remaining chips for
+              change and rebuys. Planning leaves balances unchanged.
             </small>
           </>
         ) : (

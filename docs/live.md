@@ -16,11 +16,21 @@ After creating a table, open **Plan starting chips** under the table code. Selec
 
 Open **Edit chip set** and enter each color's value in table units and its count in your full case. Set unused colors to zero. **Save chip set** remembers the inventory in this browser for future games. The headcount resets on reload.
 
-Choose **Compact** for fewer chips, **Balanced** for the default mix or **Deep** for more physical chips at the same buy-in. All three favor stacks that can post either blind without change, then prioritize more small chips before comparing stack sizes. If exact stacks cannot follow that order, the planner favors the lowest denomination and limits how much larger chips outnumber smaller ones. Limited inventory can produce the same count for multiple styles. With six players, the sample case, a 200 buy-in and 1/2 blinds, the three styles give 14, 27 and 33 chips per player respectively.
+Choose **Compact** for fewer chips with a supply of small change, **Balanced** for a mix weighted toward smaller denominations or **Deep** for more physical chips. Each style favors stacks that can post either blind without change. Dollar tables aim to use at most three $1 chips and one $5 chip per player, with additional $5 chips preferred when they save several $1 chips. The case and buy-in can limit the choices. The sample whole-chip case with six players, a 200 buy-in and 1/2 blinds gives 24, 27 and 33 chips per player respectively.
 
-For [four players with a $20 buy-in](screenshots/four-stacks.png), $0.05/$0.10 blinds and 50 of each color, all three styles give each player 12 nickels, 9 dimes, 10 quarters, 10 half-dollars and 11 dollar chips. The case limits each player to 12 of any one color. No exact mix keeps every smaller denomination at least as numerous as every larger one.
+**Each** is the number per player. **Total needed** is the number to take from the case for everyone. **Remaining** is the count left for change and rebuys.
 
-For [six players with the sample case](screenshots/chip-plan.png), a 200 buy-in and 1/2 blinds, **Balanced** gives each person 10 white ones, 8 red fives, 5 blue tens and 4 green twenty-fives. Pull 60 white, 48 red, 30 blue and 24 green chips. That leaves 138 chips in the bank.
+For [four players with a $20 buy-in](screenshots/four-stacks.png), $0.05/$0.10 blinds and 50 each of nickels, dimes, quarters, half-dollars and dollars, each player can receive at most $10.80 in smaller chips. Use the $5 selector to enter the actual count in the case. It updates the same inventory as **Edit chip set**. Changing the number of players never changes how many chips you own.
+
+| Available $5 chips | $1 chips per player in Balanced | Compact stack | Balanced stack | Deep stack |
+| --- | --- | --- | --- | --- |
+| None | 10 | 52 chips | 53 chips | 55 chips |
+| 4 | 5 | 48 chips | 49 chips | 51 chips |
+| 8 | 3 | 38 chips | 41 chips | 46 chips |
+
+If you have four $5 chips and **60** half-dollars instead of 50, Balanced can use one $5 chip and three $1 chips per player.
+
+For [six players with the sample case](screenshots/chip-plan.png), a 200 buy-in and 1/2 blinds, **Balanced** gives each person 10 white ones, 8 red fives, 5 blue tens and 4 green twenty-fives. Take 60 white, 48 red, 30 blue and 24 green chips. That leaves 138 chips in the bank.
 
 Each color's limit is its count divided by the player count, rounded down. The planner searches for an exact buy-in within those limits, favoring a mix with extra small chips. It checks whether a player can post each blind separately and warns if change may be needed. The search has a work limit for large custom sets. The planner only describes starting stacks. It never seats players, changes the ledger or tracks physical chips after play begins.
 
