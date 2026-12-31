@@ -29,6 +29,7 @@ import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
 import { Art, Chips } from "./Art";
+import { display, signed } from "./amounts";
 import { ChipPlanner } from "./ChipPlanner";
 import { Analytics } from "./Analytics";
 import { Research } from "./Research";
@@ -37,8 +38,6 @@ import { Reviews } from "./Reviews";
 import { Form, type Modal } from "./Forms";
 import {
   ApiError,
-  delta,
-  fmt,
   key,
   request,
   type Info,
@@ -216,6 +215,9 @@ function Live({
   disabled: boolean;
 }) {
   const l = t.ledger;
+  const fmt = display(t.usd),
+    delta = signed(t.usd);
+  const suffix = t.usd ? "" : " chips";
   const host = t.role === "host" && !t.closed;
   const issued = l?.players.reduce((a, p) => a + p.bought, 0) ?? 0;
   const cash = l?.players.reduce((a, p) => a + p.cashed, 0) ?? 0;
@@ -266,7 +268,10 @@ function Live({
                 <div className="row" key={p.id}>
                   <div className="grow">
                     <b>{p.name}</b>
-                    <small>{fmt(t.buy_in!)} chips</small>
+                    <small>
+                      {fmt(t.buy_in!)}
+                      {suffix}
+                    </small>
                   </div>
                   <button
                     disabled={disabled}
@@ -292,6 +297,7 @@ function Live({
             <ChipPlanner
               key={t.id}
               seats={l.players.length}
+              usd={t.usd}
               buyIn={t.buy_in}
               small={l.blinds.small}
               big={l.blinds.big}
@@ -301,10 +307,11 @@ function Live({
             <section className="felt summary">
               <div className="potLabel">
                 <div className="eyebrow">
-                  {t.closed ? "Chips paid out in pots" : "Current pot"}
+                  {t.closed ? "Total paid out in pots" : "Current pot"}
                 </div>
                 <div className="pot">
-                  {fmt(t.closed ? l.volume : l.pot)} <span>chips</span>
+                  {fmt(t.closed ? l.volume : l.pot)}{" "}
+                  {!t.usd && <span>chips</span>}
                 </div>
               </div>
               <svg className="miniArt" aria-hidden="true" viewBox="0 0 240 140">
@@ -351,7 +358,7 @@ function Live({
             <section className="panel seats">
               <div className="row">
                 <h2>{t.closed ? "Standings" : "Players"}</h2>
-                <small>{t.closed ? "Settled" : "Chips"}</small>
+                <small>{t.closed ? "Settled" : t.usd ? "USD" : "Chips"}</small>
               </div>
               <div className="player fields">
                 <span>Player</span>
@@ -383,7 +390,7 @@ function Live({
                   <span>
                     {fmt(p.bought)} / {fmt(p.cashed)}
                   </span>
-                  <b>{fmt(t.closed ? p.wins : p.stack)}</b>
+                  <b>{t.closed ? p.wins : fmt(p.stack)}</b>
                   <strong
                     className={p.stack + p.cashed < p.bought ? "loss" : ""}
                   >
@@ -458,7 +465,8 @@ function Live({
               ))}
               {t.activity.length < 40 && (
                 <div className="entry">
-                  Table opened with {fmt(t.buy_in!)} chips
+                  Table opened with {fmt(t.buy_in!)}
+                  {suffix}
                 </div>
               )}
             </section>

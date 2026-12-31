@@ -24,6 +24,7 @@ from pokernight.sessions.ledger import (
     Strict,
     Undo,
     apply,
+    display_amount,
 )
 
 
@@ -31,6 +32,7 @@ class Create(Strict):
     key: UUID
     title: Name
     name: Name
+    usd: bool = Field(default=False, strict=True)
     buy_in: Chips
     blinds: Blinds
 
@@ -64,6 +66,7 @@ class Snapshot(TableInfo):
     me: UUID
     code: str | None
     ledger: Ledger | None
+    usd: bool
     buy_in: int | None
     requests: list[Requester]
     activity: list[Event]
@@ -100,7 +103,7 @@ def list_tables(db, device):
 def create(db, device, form: Create):
     player = Player(id=uuid4(), name=form.name, stack=form.buy_in, bought=form.buy_in)
     state = Ledger(blinds=form.blinds, players=[player])
-    initial = form.model_dump(mode="json")
+    initial = form.model_dump(mode="json", exclude_defaults=True)
     for _ in range(5):
         code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
         session_id = uuid4()
@@ -211,6 +214,7 @@ def snapshot(db, sid, device):
     return Snapshot(
         **{k: row[k] for k in ("id", "title", "created", "closed", "revision", "role", "me")},
         code=row["code"] if host and not row["closed"] else None,
+        usd=row["initial"].get("usd", False) if seated else False,
         buy_in=row["initial"]["buy_in"] if seated else None,
         ledger=row["state"] if seated else None,
         requests=requests,
@@ -237,7 +241,8 @@ def _admit(db, row, state, op):
     amount = row["initial"]["buy_in"]
     state.players.append(Player(id=op.player, name=member["name"], stack=amount, bought=amount))
     state.last_edit = None
-    return f"{member['name']} joined with {amount:,}"
+    buy_in = display_amount(amount, row["initial"].get("usd", False))
+    return f"{member['name']} joined with {buy_in}"
 
 
 def command(db, sid, device, form: Command):
@@ -269,7 +274,7 @@ def command(db, sid, device, form: Command):
         state = Ledger.model_validate(prior["previous_state"])
         summary = f"Reversed #{op.target} · {prior['summary']}"
     else:
-        state, summary = apply(state, op, revision)
+        state, summary = apply(state, op, revision, usd=row["initial"].get("usd", False))
     state.check()
     db.execute(
         "INSERT INTO ledger_events "

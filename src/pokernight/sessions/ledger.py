@@ -102,8 +102,16 @@ class Command(Strict):
     ]
 
 
+def display_amount(value: int, usd: bool) -> str:
+    return f"${value // 100:,}.{value % 100:02d}" if usd else f"{value:,}"
+
+
 def apply(
-    current: Ledger, operation: Transfer | Award | ChangeBlinds | Close, revision: int
+    current: Ledger,
+    operation: Transfer | Award | ChangeBlinds | Close,
+    revision: int,
+    *,
+    usd: bool = False,
 ) -> tuple[Ledger, str]:
     """Create a new ledger. The store handles membership, revisions and correction records."""
     state = current.model_copy(deep=True)
@@ -128,7 +136,7 @@ def apply(
             else:
                 label = "added to the pot"
                 state.pot += amount
-        summary = f"{player.name} {label} {amount:,}"
+        summary = f"{player.name} {label} {display_amount(amount, usd)}"
     elif isinstance(operation, Award):
         if sum(s.amount for s in operation.shares) != state.pot:
             raise ValueError("Payouts must add up to the current pot")
@@ -140,14 +148,16 @@ def apply(
             player = seats[share.player]
             player.stack += share.amount
             player.wins += 1
-            payouts.append(f"{player.name} +{share.amount:,}")
+            payouts.append(f"{player.name} +{display_amount(share.amount, usd)}")
         state.hands += 1
         state.volume += state.pot
         state.pot = 0
         summary = f"Hand {state.hands} · " + ", ".join(payouts)
     elif isinstance(operation, ChangeBlinds):
         state.blinds = operation.blinds
-        summary = f"Blinds set to {state.blinds.small:,} / {state.blinds.big:,}"
+        small = display_amount(state.blinds.small, usd)
+        big = display_amount(state.blinds.big, usd)
+        summary = f"Blinds set to {small} / {big}"
     elif isinstance(operation, Close):
         if state.pot:
             raise ValueError("Award the remaining pot before closing")

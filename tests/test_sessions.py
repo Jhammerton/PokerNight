@@ -55,7 +55,7 @@ def test_deployment_readiness_and_secure_cookie(database_url, tmp_path, monkeypa
     assert unavailable.status_code == 503 and not unavailable.content
 
 
-def create(host):
+def create(host, *, usd=False):
     data = {
         "title": "Friday",
         "name": "Alex",
@@ -63,6 +63,8 @@ def create(host):
         "blinds": {"small": 1, "big": 2},
         "key": str(uuid4()),
     }
+    if usd:
+        data.update(usd=True, buy_in=10)
     response = host.post("/api/tables", json=data)
     assert response.status_code == 200, response.text
     assert host.post("/api/tables", json=data).json() == response.json()
@@ -95,6 +97,26 @@ def request_seat(phone, table, name="Sam"):
     r = phone.post("/api/join", json={"code": table["code"].lower(), "name": name})
     assert r.status_code == 200, r.text
     return r.json()
+
+
+def test_cents_are_shared_and_kept_separate_from_chip_sessions(app):
+    host, guest = client(app), client(app)
+    issue(host, create(host), "close")
+    table = create(host, usd=True)
+    a, b = table["me"], request_seat(guest, table)["me"]
+    table = issue(host, table, "approve", player=b)
+    assert guest.get(endpoint(table)).json()["usd"] is True
+    assert table["activity"][0]["summary"] == "Sam joined with $0.10"
+    issue(host, table, "buy", player=a, amount=0.5, status=422)
+    table = issue(host, table, "contribute", player=a, amount=4)
+    table = issue(host, table, "contribute", player=b, amount=3)
+    shares = [{"player": a, "amount": 2}, {"player": b, "amount": 5}]
+    table = issue(host, table, "award", shares=shares)
+    assert "Alex +$0.02, Sam +$0.05" in table["activity"][0]["summary"]
+    issue(host, table, "close")
+    chips, cash = host.get("/api/analytics").json()["nights"]
+    assert not chips["usd"] and cash["usd"]
+    assert cash["bought"] == 10 and cash["cashed"] == 8
 
 
 def test_authorization_pending_reject_and_strategy_boundary(app):

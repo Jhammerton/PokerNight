@@ -241,6 +241,11 @@ export interface components {
             title: string;
             /** Name */
             name: string;
+            /**
+             * Usd
+             * @default false
+             */
+            usd: boolean;
             /** Buy In */
             buy_in: number;
             blinds: components["schemas"]["Blinds"];
@@ -373,6 +378,8 @@ export interface components {
         Move: "fold" | "check" | "call" | "raise_to";
         /** NightResult */
         NightResult: {
+            /** Usd */
+            usd: boolean;
             /**
              * Id
              * Format: uuid
@@ -598,6 +605,8 @@ export interface components {
             /** Code */
             code: string | null;
             ledger: components["schemas"]["Ledger"] | null;
+            /** Usd */
+            usd: boolean;
             /** Buy In */
             buy_in: number | null;
             /** Requests */
